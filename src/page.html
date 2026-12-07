@@ -96,7 +96,7 @@ h1{font:600 clamp(25px,2.9vw,32px)/1.16 var(--font);letter-spacing:-.022em;text-
 .steps p{grid-column:2;color:var(--muted);font-size:14px;line-height:1.5;margin-top:2px;text-wrap:pretty}
 
 /* ---------- simulateur ---------- */
-.sim{scroll-margin-top:64px;display:grid;grid-template-columns:minmax(0,1fr) 272px;grid-template-areas:"circuit pager" "ctl pager" "journal pager" "queue pager";gap:18px 44px;align-items:start;margin-top:24px}
+.sim{scroll-margin-top:64px;display:grid;grid-template-columns:minmax(0,1fr) 272px;grid-template-areas:"ctl pager" "journal pager" "circuit pager" "queue pager";gap:18px 44px;align-items:start;margin-top:24px}
 .a-circuit{grid-area:circuit}.a-journal{grid-area:journal}.a-ctl{grid-area:ctl}.a-queue{grid-area:queue}
 .a-pager{grid-area:pager;position:sticky;top:64px;display:flex;flex-direction:column;align-items:center;gap:12px}
 
@@ -121,12 +121,18 @@ h1{font:600 clamp(25px,2.9vw,32px)/1.16 var(--font);letter-spacing:-.022em;text-
 .cloud.is-off{color:var(--alarm-ink);font-weight:500}
 
 .ctl{display:grid;gap:6px}
+.more summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:36px;font-size:14px;font-weight:500;color:var(--muted)}
+.more summary::-webkit-details-marker{display:none}
+.more summary::before{content:"+";font-size:18px;font-weight:400;line-height:1;width:12px;text-align:center}
+.more[open] summary::before{content:"−"}
+.more summary:hover{color:var(--ink)}
+.more__in{display:grid;gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px 16px 14px;margin-top:2px}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .sliders{display:flex;flex-wrap:wrap;gap:0 26px;align-items:center}
 .sl{display:grid;grid-template-columns:auto minmax(90px,112px) 2.2ch;align-items:center;gap:10px;font-size:14px;color:var(--muted);min-height:40px}
 .sl output{font-weight:600;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
 input[type=range]{accent-color:var(--ink);height:32px;width:100%;margin:0;cursor:pointer;background:transparent}
-.sliders .linkbtn{margin-left:auto}
+.more .linkbtn{margin-left:8px}
 
 .journal{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:baseline;background:var(--soft);border-radius:8px;padding:12px 16px}
 .journal p{text-wrap:pretty;min-height:1.55em}
@@ -186,8 +192,6 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .key{min-height:44px;border-radius:10px;border:1px solid #000;background:linear-gradient(#34393e,#22262a);color:#dfe5ea;font-size:13px;font-weight:500;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);padding:0 4px}
 .key:active{background:#1b1e21}
 .key[aria-pressed="false"]{color:#8d979f}
-.pick{width:100%;max-width:272px;display:grid;gap:4px}
-.pick select{width:100%;min-height:40px;border:1px solid var(--line-2);border-radius:6px;background:var(--bg);padding:0 10px;font-weight:500;font-size:14px}
 .leds{font-size:13px;color:var(--muted);line-height:1.45;max-width:272px;text-align:center}
 
 /* ---------- ce que l'IA regarde ---------- */
@@ -288,7 +292,7 @@ body.demo-on{padding-bottom:110px}
 
 /* ---------- adaptatif ---------- */
 @media (pointer:coarse){
-  .btn,.link,.linkbtn,.seg span,.chk,.tbtn,.sl,.pick select,.viz summary{min-height:44px}
+  .btn,.link,.linkbtn,.seg span,.chk,.tbtn,.sl,.viz summary,.more summary{min-height:44px}
   input[type=range]{height:44px}
 }
 @media (max-width:940px){
@@ -299,10 +303,9 @@ body.demo-on{padding-bottom:110px}
   .steps{grid-template-columns:minmax(0,1fr);margin-top:28px}
   .steps li{padding:12px 0;border-bottom:1px solid var(--line)}
   .sim{grid-template-columns:minmax(0,1fr);grid-template-areas:"pager" "ctl" "journal" "circuit" "queue";scroll-margin-top:12px}
-  .a-pager{position:static;display:grid;grid-template-columns:auto minmax(0,300px);grid-template-areas:"dev h" "dev pick" "dev leds";justify-content:center;align-content:center;gap:10px 36px;padding-bottom:6px}
+  .a-pager{position:static;display:grid;grid-template-columns:auto minmax(0,300px);grid-template-areas:"dev h" "dev leds";justify-content:center;align-content:center;gap:10px 36px;padding-bottom:6px}
   .pager{grid-area:dev;width:248px}
   .pager__h{grid-area:h;text-align:left;align-self:end}
-  .pick{grid-area:pick}
   .leds{grid-area:leds;text-align:left;align-self:start}
   .band .wrap{grid-template-columns:minmax(0,1fr);gap:28px}
   .cols{grid-template-columns:minmax(0,1fr)}
@@ -330,11 +333,10 @@ body.demo-on{padding-bottom:110px}
   .a-pager{display:flex;gap:10px}
   .pager__h{order:-1;text-align:center;align-self:center}
   .leds{text-align:center;align-self:center}
-  .btns{display:grid;grid-template-columns:1fr 1fr}
-  .btns .btn{padding:0 8px}
-  .btns .btn:last-child{grid-column:1/-1}
+  .btns{display:grid;grid-template-columns:minmax(0,1fr)}
+  .more__in{padding:6px 12px 12px}
+  .more .linkbtn{margin-left:0;justify-self:start}
   .sl{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 2.2ch;width:100%}
-  .sliders .linkbtn{margin-left:0}
   .journal{grid-template-columns:minmax(0,1fr)}
   .qt thead{display:none}
   .qt tbody tr{display:grid;grid-template-columns:34px minmax(0,1fr) auto;grid-template-areas:"rank id tri" "rank step est";gap:1px 10px;padding:9px 6px;border-bottom:1px solid var(--line)}
@@ -395,7 +397,7 @@ body.demo-on{padding-bottom:110px}
 
 <section class="wrap sec" id="sim">
   <h2>Le simulateur</h2>
-  <p class="sub">Déclenchez un événement et suivez le point rouge : l’information part du logiciel des urgences, passe par le serveur IA, puis arrive par radio sur le bipeur.</p>
+  <p class="sub">Le patient B-14 attend son tour, son bipeur en main. Faites arriver un événement et regardez son écran se mettre à jour.</p>
 
   <div class="sim">
     <div class="a-circuit">
@@ -434,18 +436,25 @@ body.demo-on{padding-bottom:110px}
     </div>
 
     <div class="ctl a-ctl">
-      <div class="btns" role="group" aria-label="Déclencher un événement">
-        <button class="btn" id="bNew" type="button">Nouveau patient</button>
-        <button class="btn btn--alarm" id="bVital" type="button">Urgence vitale</button>
-        <button class="btn" id="bCall" type="button">Appeler le suivant</button>
-        <button class="btn" id="bTime" type="button">+10 min</button>
-        <button class="btn" id="bNet" type="button">Couper Internet</button>
+      <div class="btns" role="group" aria-label="Faire arriver un événement">
+        <button class="btn" id="bNew" type="button">Un patient arrive</button>
+        <button class="btn btn--alarm" id="bVital" type="button">Une urgence vitale arrive</button>
+        <button class="btn" id="bCall" type="button">Le médecin appelle le suivant</button>
       </div>
-      <div class="sliders">
-        <label class="sl"><span>Patients en attente</span><input type="range" id="rPat" min="0" max="20" step="1" value="7"><output id="oPat" for="rPat">7</output></label>
-        <label class="sl"><span>Médecins présents</span><input type="range" id="rDoc" min="1" max="6" step="1" value="3"><output id="oDoc" for="rDoc">3</output></label>
-        <button class="linkbtn" id="bReset" type="button">Réinitialiser</button>
-      </div>
+      <details class="more" id="more">
+        <summary>Plus de réglages : patients, médecins, heure, Internet</summary>
+        <div class="more__in">
+          <div class="sliders">
+            <label class="sl"><span>Patients en attente</span><input type="range" id="rPat" min="0" max="20" step="1" value="7"><output id="oPat" for="rPat">7</output></label>
+            <label class="sl"><span>Médecins présents</span><input type="range" id="rDoc" min="1" max="6" step="1" value="3"><output id="oDoc" for="rDoc">3</output></label>
+          </div>
+          <div class="btns">
+            <button class="btn" id="bTime" type="button">Avancer de 10 min</button>
+            <button class="btn" id="bNet" type="button">Couper Internet</button>
+            <button class="linkbtn" id="bReset" type="button">Tout réinitialiser</button>
+          </div>
+        </div>
+      </details>
     </div>
 
     <div class="journal a-journal" aria-live="polite">
@@ -459,10 +468,10 @@ body.demo-on{padding-bottom:110px}
         <span class="lbl2" id="qCount"></span>
       </div>
       <table class="qt">
-        <thead><tr><th>Rang</th><th>Bipeur</th><th>Tri</th><th>Étape</th><th>Arrivé depuis</th><th>Estimation IA</th></tr></thead>
+        <thead><tr><th>Rang</th><th>Bipeur</th><th>Gravité</th><th>Étape</th><th>Arrivé depuis</th><th>Attente estimée</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
-      <p class="note">Patients fictifs. Cliquez sur une ligne pour afficher son bipeur. L’ordre de passage vient du tri de l’infirmier, du plus grave au moins grave : l’IA ne fait que l’estimer.</p>
+      <p class="note">Patients fictifs. Les plus graves passent en premier : c’est l’infirmier qui en décide, pas l’IA. Cliquez sur une ligne pour voir le bipeur de ce patient.</p>
     </div>
 
     <aside class="a-pager" aria-label="Bipeur du patient">
@@ -478,8 +487,7 @@ body.demo-on{padding-bottom:110px}
           <button class="key" id="kTest" type="button">Tester le bip</button>
         </div>
       </div>
-      <label class="pick"><span class="lbl2">Bipeur affiché</span><select id="pick"></select></label>
-      <p class="leds">Voyant vert : en attente. Orange : bientôt son tour. Vert clignotant et bip : c’est à lui.</p>
+      <p class="leds">Voyant vert : il attend. Orange : bientôt son tour. Clignotant avec bip : c’est à lui.</p>
     </aside>
   </div>
 </section>
@@ -500,15 +508,10 @@ body.demo-on{padding-bottom:110px}
 </section>
 
 <section class="wrap sec" id="flux">
-  <p class="lbl2">Prévision des flux · pour la direction de l’hôpital</p>
+  <p class="lbl2">Prévision des flux, pour la direction de l’hôpital · exemple d’un lundi</p>
   <h2 id="fcTitle" aria-live="polite">—</h2>
-  <p class="sub">La même IA prévoit les arrivées heure par heure, pour ajuster à l’avance le nombre de médecins et de lits. Changez les conditions pour voir la prévision réagir.</p>
+  <p class="sub">La même IA prévoit les arrivées heure par heure, pour ajuster à l’avance le nombre de médecins et de lits. Changez la météo ou le nombre de médecins pour voir la prévision réagir.</p>
   <div class="opts">
-    <fieldset class="seg"><legend>Jour</legend><div class="seg__in">
-      <label><input type="radio" name="day" value="lun" checked><span>Lundi</span></label>
-      <label><input type="radio" name="day" value="sem"><span>Mardi à vendredi</span></label>
-      <label><input type="radio" name="day" value="we"><span>Week-end</span></label>
-    </div></fieldset>
     <fieldset class="seg"><legend>Météo</legend><div class="seg__in">
       <label><input type="radio" name="wx" value="normale" checked><span>Normale</span></label>
       <label><input type="radio" name="wx" value="verglas"><span>Verglas</span></label>
@@ -521,7 +524,7 @@ body.demo-on{padding-bottom:110px}
     <div class="kpi"><dt>Arrivées prévues sur 24 h</dt><dd id="kTotal">—</dd></div>
     <div class="kpi"><dt>Heure du pic</dt><dd id="kPeak">—</dd></div>
     <div class="kpi"><dt>Heures au-dessus de la capacité</dt><dd id="kOver">—</dd></div>
-    <div class="kpi"><dt>Lits d’aval à prévoir</dt><dd id="kBeds">—</dd></div>
+    <div class="kpi"><dt>Lits d’hospitalisation à prévoir</dt><dd id="kBeds">—</dd></div>
   </dl>
   <figure class="viz">
     <div class="viz__h"><h3>Arrivées prévues par heure</h3><span id="vizSub"></span></div>
@@ -567,12 +570,11 @@ body.demo-on{padding-bottom:110px}
     <details><summary>Pourquoi une fourchette et pas une heure précise ?</summary><p>Parce qu’une urgence vitale peut arriver à tout moment et passer devant. Annoncer « 25 à 40 min » est plus honnête qu’annoncer « 32 min », et le bipeur se met à jour dès que la situation change.</p></details>
     <details><summary>Que deviennent les données des patients ?</summary><p>Le bipeur ne connaît qu’un numéro anonyme, par exemple B-14 : jamais un nom, jamais un diagnostic. Rien n’est envoyé sur Internet, et le numéro est effacé quand le patient rend son bipeur.</p></details>
     <details><summary>Et si le système tombe en panne ?</summary><p>Le réseau est interne à l’hôpital : une coupure d’Internet ne change rien. Si le serveur ou un bipeur tombe en panne, l’équipe appelle les patients à la voix, comme aujourd’hui.</p></details>
-    <details><summary>Que veulent dire « tri », « box » et « lits d’aval » ?</summary>
+    <details><summary>Que veulent dire « tri », « box » et « déchocage » ?</summary>
       <dl>
         <div><dt>Tri : </dt><dd>le niveau de gravité attribué par l’infirmier à l’arrivée, de 1 (vital) à 5 (non urgent). Il fixe l’ordre de passage.</dd></div>
         <div><dt>Box : </dt><dd>la salle d’examen où le médecin reçoit le patient.</dd></div>
         <div><dt>Déchocage : </dt><dd>la salle réservée aux urgences vitales.</dd></div>
-        <div><dt>Lits d’aval : </dt><dd>les lits des autres services, pour les patients à hospitaliser après les urgences.</dd></div>
       </dl>
     </details>
   </div>
@@ -620,7 +622,7 @@ const TRI = {
 const MAX_PATIENTS = 20, MAX_VITAL = 3, BEDS = 4, RATE = 1.9;
 const BOXES = [2, 5, 1, 3, 4, 6];
 const PROFILE = [1.6, 1.3, 1.1, 1, 0.9, 1, 1.4, 2.4, 3.9, 5.1, 5.6, 5.5, 4.9, 4.6, 4.5, 4.4, 4.6, 5, 5.4, 5.6, 5.2, 4.3, 3.2, 2.3];
-const JOURNAL_0 = 'Appuyez sur un bouton, par exemple « Urgence vitale », et suivez le point rouge jusqu’au bipeur.';
+const JOURNAL_0 = 'Rien pour l’instant. Appuyez sur « Une urgence vitale arrive » et suivez le point rouge jusqu’au bipeur.';
 
 /* ---------- outils ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -705,7 +707,7 @@ function fixSel() {
 /* ---------- rendu : système ---------- */
 const el = {
   clock: $('#clock'), netDot: $('#netDot'), netTxt: $('#netTxt'), stSoft: $('#stSoft'), stAi: $('#stAi'), stRadio: $('#stRadio'),
-  cloud: $('#cloud'), cloudTxt: $('#cloudTxt'), journal: $('#journal'), rows: $('#rows'), qCount: $('#qCount'), pick: $('#pick'),
+  cloud: $('#cloud'), cloudTxt: $('#cloudTxt'), journal: $('#journal'), rows: $('#rows'), qCount: $('#qCount'),
   pager: $('#pager'), lcd: $('#lcd'), bNet: $('#bNet'), rPat: $('#rPat'), oPat: $('#oPat'), rDoc: $('#rDoc'), oDoc: $('#oDoc'),
   rDoc2: $('#rDoc2'), oDoc2: $('#oDoc2'), fx: $('#fx'), eq: $('#eq'), resFor: $('#resFor'), resVal: $('#resVal')
 };
@@ -754,19 +756,9 @@ function renderTable() {
       h('td', { class: 'c-since' }, since(p.since)),
       h('td', { class: 'c-est' }, e.text)));
   });
-  if (!Q.length) el.rows.append(h('tr', { class: 'is-empty' }, h('td', { colspan: '6' }, 'Aucun patient en attente. Ajoutez-en avec « Nouveau patient » ou avec le curseur.')));
+  if (!Q.length) el.rows.append(h('tr', { class: 'is-empty' }, h('td', { colspan: '6' }, 'Aucun patient en attente. Ajoutez-en avec « Un patient arrive ».')));
   const nV = Q.length - waiting().length;
   setText(el.qCount, plural(waiting().length, 'patient') + ' avec bipeur' + (nV ? ' · ' + plural(nV, 'urgence') + (nV > 1 ? ' vitales' : ' vitale') : ''));
-}
-
-function renderPick() {
-  const Q = queue().filter(p => p.tri !== 1);
-  el.pick.textContent = '';
-  if (state.called && state.called.id === state.sel) el.pick.append(h('option', { value: state.sel }, state.sel + ' · appelé au box ' + state.called.box));
-  Q.forEach((p, i) => el.pick.append(h('option', { value: p.id }, p.id + ' · rang ' + (i + 1) + ' · ' + TRI[p.tri].l)));
-  if (!el.pick.options.length) el.pick.append(h('option', { value: '' }, 'Aucun bipeur actif'));
-  el.pick.value = state.sel || '';
-  el.pick.disabled = !state.sel;
 }
 
 /* ---------- rendu : bipeur ---------- */
@@ -815,7 +807,7 @@ function renderFactors() {
     ['Gravité des cas devant', aheadMin / 240, aheadMin + ' min de soins'],
     ['Médecins présents', state.docs / 6, plural(state.docs, 'médecin')],
     ['Heure et jour', (c - 0.7) / 0.6, hr + ' h · × ' + dec(c, 2).replace(/,?0+$/, '') + ' (' + cTxt + ')'],
-    ['Lits disponibles en aval', BEDS / 10, BEDS + ' lits']
+    ['Lits libres dans les services', BEDS / 10, BEDS + ' lits']
   ];
   el.fx.textContent = '';
   rows.forEach(([label, ratio, val]) => el.fx.append(h('li', null,
@@ -1038,7 +1030,7 @@ function buzz(kind) {
 ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, () => { if (prefs.sound) audio(); }, { passive: true }));
 
 /* ---------- événements ---------- */
-function renderSystem() { renderStatus(); renderTable(); renderPick(); renderFactors(); renderForecast(); }
+function renderSystem() { renderStatus(); renderTable(); renderFactors(); renderForecast(); }
 function commit(o) {
   state.calc = hhmm(state.t);
   state.done = Math.min(state.done, state.list.reduce((s, p) => s + TRI[p.tri].m, 0));
@@ -1052,13 +1044,13 @@ function commit(o) {
 function selectPager(id) {
   if (!id || id === state.sel) return;
   state.sel = id; state.msg = '';
-  renderTable(); renderPick(); renderPager(); renderFactors();
+  renderTable(); renderPager(); renderFactors();
 }
 const snap = () => { const v = view(); return v.mode === 'wait' ? v.rank + '|' + v.e.text : v.mode; };
 const newPatient = (tri, s) => ({ id: 'B-' + state.seq, n: state.seq++, tri, since: s });
 
 function addPatient() {
-  if (waiting().length >= MAX_PATIENTS) { setJournal('La salle d’attente de la démo est pleine (' + MAX_PATIENTS + ' patients). Appelez un patient pour libérer une place.'); return; }
+  if (waiting().length >= MAX_PATIENTS) { setJournal('La salle d’attente de la démo est pleine (' + MAX_PATIENTS + ' patients). Appuyez sur « Le médecin appelle le suivant » pour libérer une place.'); return; }
   const before = snap(), hadSel = !!state.sel;
   const p = newPatient(3 + rnd(3), 0);
   state.list.push(p);
@@ -1072,7 +1064,7 @@ function addPatient() {
   });
 }
 function addVital() {
-  if (state.list.length - waiting().length >= MAX_VITAL) { setJournal('La salle de déchocage de la démo est pleine (' + MAX_VITAL + ' urgences vitales). Utilisez « Appeler le suivant » pour en prendre une en charge.'); return; }
+  if (state.list.length - waiting().length >= MAX_VITAL) { setJournal('La salle de déchocage de la démo est pleine (' + MAX_VITAL + ' urgences vitales). Appuyez sur « Le médecin appelle le suivant » pour en prendre une en charge.'); return; }
   state.list.push({ id: 'V-' + state.seq, n: state.seq++, tri: 1, since: 0 });
   commit({
     msg: 'Une urgence vitale est arrivée. Votre estimation a été mise à jour.',
@@ -1201,7 +1193,7 @@ async function runDemo() {
     }
     say(5, 'C’est le tour de B-14 : son bipeur sonne, vibre et lui indique le box où se rendre.');
     await wait(7000);
-    say(5, 'Fin de la démo. À vous de jouer : tous les boutons et curseurs sont actifs.');
+    say(5, 'Fin de la démo. À vous d’essayer : faites arriver un patient ou une urgence vitale.');
     $('#demoStop').textContent = 'Fermer';
     await wait(15000);
   } catch (e) {
@@ -1377,7 +1369,6 @@ $('#bReset').addEventListener('click', () => { stopDemo(); reset(); });
 el.rPat.addEventListener('input', () => setPatients(+el.rPat.value));
 el.rDoc.addEventListener('input', () => setDocs(+el.rDoc.value));
 el.rDoc2.addEventListener('input', () => setDocs(+el.rDoc2.value));
-el.pick.addEventListener('change', () => selectPager(el.pick.value));
 $$('input[name=day]').forEach(r => r.addEventListener('change', () => setFc({ day: r.value })));
 $$('input[name=wx]').forEach(r => r.addEventListener('change', () => setFc({ wx: r.value })));
 $('#flu').addEventListener('change', ev => setFc({ flu: ev.target.checked }));
