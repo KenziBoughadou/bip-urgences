@@ -9,8 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 FONTS = [
-    ("Inter", "400 700", "Inter.woff2"),
-    ("Inter Tight", "500 800", "InterTight.woff2"),
+    ("Geist", "400 700", "Geist.woff2"),
     ("Share Tech Mono", "400", "ShareTechMono.woff2"),
 ]
 

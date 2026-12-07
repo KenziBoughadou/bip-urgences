@@ -27,4 +27,4 @@ Si la démo change d'adresse, mettre à jour `PUBLIC_URL` dans `src/page.html` :
 
 ## Polices
 
-Inter, Inter Tight et Share Tech Mono, sous licence SIL Open Font License 1.1.
+Geist et Share Tech Mono, sous licence SIL Open Font License 1.1.
