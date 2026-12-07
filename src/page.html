@@ -1,0 +1,1456 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bip’Urgences · Démo interactive</title>
+<meta name="description" content="Démonstration interactive de Bip’Urgences : un bipeur qui affiche à chaque patient des urgences son rang et son attente estimée, calculés par une IA installée dans l’hôpital. Données fictives.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Bip’Urgences · Démo interactive">
+<meta property="og:description" content="L’attente de chaque patient des urgences, prédite sur place et affichée dans sa main. Simulation en direct, données fictives.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='7' y='2' width='18' height='28' rx='5' fill='%230e1113'/%3E%3Crect x='10.5' y='7' width='11' height='10' rx='1.5' fill='%23b9c8a4'/%3E%3Ccircle cx='16' cy='23' r='2.2' fill='%23e8251a'/%3E%3C/svg%3E">
+<script>
+try{var t=localStorage.getItem('bip-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}
+</script>
+<style>
+/*__FONTS__*/
+</style>
+<style>
+:root{
+  --bg:#d5dbe0;--panel:#eef1f3;--ink:#0e1113;--muted:#47515a;--line:#a9b3bc;--line-soft:#c6ced5;
+  --alarm:#e8251a;--alarm-ink:#b3190f;--ok:#1b7f45;--warn:#f07b16;
+  --sel:#dde4e9;--ai-bg:#0e1113;--ai-ink:#eef1f3;--ai-muted:#a3adb6;
+  --band:#0e1113;--band-ink:#eef1f3;--band-muted:#a3adb6;--band-line:#353c43;--band-track:#262c31;
+  --bar:#2a3238;--grid:#c6ced5;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --head:'Inter Tight','Inter',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:'Share Tech Mono',ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#16191c;--panel:#1f2428;--ink:#eef1f3;--muted:#a3adb6;--line:#3b434a;--line-soft:#2d343a;
+    --alarm-ink:#ff6f63;--ok:#4cc27e;
+    --sel:#2b3238;--ai-bg:#eef1f3;--ai-ink:#0e1113;--ai-muted:#47515a;
+    --band:#0c0e10;--band-line:#2d343a;--band-track:#1f2428;
+    --bar:#c3cbd2;--grid:#2d343a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16191c;--panel:#1f2428;--ink:#eef1f3;--muted:#a3adb6;--line:#3b434a;--line-soft:#2d343a;
+  --alarm-ink:#ff6f63;--ok:#4cc27e;
+  --sel:#2b3238;--ai-bg:#eef1f3;--ai-ink:#0e1113;--ai-muted:#47515a;
+  --band:#0c0e10;--band-line:#2d343a;--band-track:#1f2428;
+  --bar:#c3cbd2;--grid:#2d343a;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,p,ul,ol,figure,fieldset,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+fieldset{border:0;min-width:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+svg{display:block}
+:focus-visible{outline:3px solid var(--alarm);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1360px;margin:0 auto;padding:0 32px}
+.sec{padding-top:72px;scroll-margin-top:64px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--panel);padding:10px 14px;border-radius:6px;z-index:50}
+.skip:focus{left:8px}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.k{font:600 13px/1.3 var(--font);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+h2{font:700 clamp(27px,3vw,38px)/1.1 var(--head);letter-spacing:-.02em;text-wrap:balance}
+.sub{color:var(--muted);max-width:68ch;margin-top:10px;text-wrap:pretty}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+
+/* ---------- barre d'état ---------- */
+.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+.top__in{display:flex;align-items:center;gap:12px 20px;min-height:56px;padding-top:8px;padding-bottom:8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:700 18px/1 var(--head);letter-spacing:-.01em;color:inherit;text-decoration:none;margin-right:auto}
+.brand i{width:14px;height:22px;border-radius:4px;background:var(--ink);position:relative;flex:none}
+.brand i::after{content:"";position:absolute;left:4px;bottom:3px;width:6px;height:6px;border-radius:50%;background:var(--alarm)}
+.brand span{font:500 13px/1 var(--font);color:var(--muted);letter-spacing:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px;line-height:1.2;background:var(--panel);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip b{font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+.dot--off{background:var(--alarm)}
+.tbtn{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:transparent;font-size:14px;font-weight:500}
+.tbtn:hover{background:var(--panel)}
+
+/* ---------- en-tête ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;padding-top:56px;align-items:start}
+h1{font:700 clamp(32px,4.1vw,50px)/1.04 var(--head);letter-spacing:-.025em;text-wrap:balance;margin-top:14px}
+.lead{font-size:18px;line-height:1.5;margin-top:20px;max-width:60ch;text-wrap:pretty}
+.lead + .lead{color:var(--muted);font-size:16px;margin-top:12px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{min-height:46px;padding:0 18px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink);transition:background .15s,border-color .15s,transform .05s}
+.btn:hover{border-color:var(--ink)}
+.btn:active{transform:translateY(1px)}
+.btn--ink{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.btn--ink:hover{opacity:.9}
+.btn--alarm{background:var(--alarm);border-color:var(--alarm);color:#fff}
+.btn--alarm:hover{border-color:var(--alarm);background:#cf1f15}
+.btn--ghost{background:transparent}
+.btn small{font-weight:500;opacity:.75;font-size:13px}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.steps{border-top:1px solid var(--line)}
+.steps li{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;padding:18px 0;border-bottom:1px solid var(--line)}
+.steps b{font:700 30px/1 var(--head);color:var(--alarm-ink);grid-row:span 2}
+.steps h3{font:700 17px/1.25 var(--head)}
+.steps p{color:var(--muted);font-size:15px;grid-column:2}
+.steps__k{margin-bottom:12px}
+
+/* ---------- simulateur ---------- */
+.sim{scroll-margin-top:72px;display:grid;grid-template-columns:minmax(0,1fr) 332px;grid-template-areas:"circuit pager" "journal pager" "ctl pager" "queue pager";gap:16px 36px;align-items:start;margin-top:28px}
+.a-circuit{grid-area:circuit}.a-journal{grid-area:journal}.a-ctl{grid-area:ctl}.a-queue{grid-area:queue}
+.a-pager{grid-area:pager;position:sticky;top:76px;display:flex;flex-direction:column;align-items:center;gap:14px}
+
+.net{padding:18px}
+.lan{position:relative;border:1.5px dashed var(--line);border-radius:10px;padding:26px 16px 16px}
+.lan__k{position:absolute;top:-10px;left:14px;background:var(--panel);padding:0 8px}
+.circuit{display:flex;align-items:stretch}
+.st{flex:1 1 0;min-width:0;border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:4px}
+.st h3{font:700 15px/1.2 var(--head);margin-top:6px}
+.st__v{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3}
+.st__r{font-size:13px;color:var(--muted);line-height:1.35}
+.st--ai{background:var(--ai-bg);color:var(--ai-ink);border-color:var(--ai-bg)}
+.st--ai .st__r{color:var(--ai-muted)}
+.st.flash{animation:flash .65s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(232,37,26,.7);border-color:var(--alarm)}60%{border-color:var(--alarm)}100%{box-shadow:0 0 0 12px rgba(232,37,26,0)}}
+.wire{flex:0 0 34px;align-self:center;height:2px;background:var(--line);position:relative}
+.pk{position:absolute;left:0;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--alarm);opacity:0}
+.wire.run .pk{animation:tx .7s linear}
+@keyframes tx{from{left:0;opacity:1}to{left:100%;opacity:1}}
+@keyframes ty{from{top:0;opacity:1}to{top:100%;opacity:1}}
+.cloud{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14.5px;color:var(--muted)}
+.cloud.is-off{color:var(--alarm-ink);font-weight:500}
+
+.journal{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;padding:14px 18px;align-items:baseline}
+.journal p{font-size:15.5px;text-wrap:pretty;min-height:3em}
+
+.ctl{padding:18px;display:grid;gap:18px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.sliders{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:6px}
+.sl{display:grid;grid-template-columns:auto minmax(110px,170px) 2.2ch;align-items:center;gap:12px;font-size:15px;font-weight:500;min-height:44px}
+.sl output{font:700 20px/1 var(--head);font-variant-numeric:tabular-nums;text-align:right}
+input[type=range]{accent-color:var(--alarm);height:44px;width:100%;margin:0;cursor:pointer;background:transparent}
+.sliders .btn{margin-left:auto}
+
+.queue{padding:18px 18px 16px}
+.queue__h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
+.queue__h h3{font:700 19px/1.2 var(--head)}
+.queue__h span{color:var(--muted);font-size:14px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.qt{margin-top:10px}
+.qt th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.qt td{padding:11px 10px;border-bottom:1px solid var(--line-soft);font-size:15px;vertical-align:middle}
+.qt tbody tr{cursor:pointer}
+.qt tbody tr:hover{background:var(--sel)}
+.qt tr.is-sel{background:var(--sel);box-shadow:inset 3px 0 0 var(--ink)}
+.qt tr.is-vital{cursor:default;color:var(--alarm-ink);font-weight:600;background:rgba(232,37,26,.09)}
+.qt tr.is-vital:hover{background:rgba(232,37,26,.09)}
+.qt tr.is-empty{cursor:default}
+.qt tr.is-empty:hover{background:none}
+.c-rank{font:700 18px/1 var(--head);width:56px}
+.c-est{font-weight:600}
+.c-since{color:var(--muted)}
+.is-vital .c-since{color:inherit}
+.rowbtn{background:none;border:0;padding:0;font-weight:600;min-height:28px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.tri{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.tri i{width:12px;height:12px;border-radius:50%;flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:13.5px;color:var(--muted)}
+.note{margin-top:10px;font-size:14px;color:var(--muted);text-wrap:pretty}
+
+/* ---------- bipeur ---------- */
+.pager__h{text-align:center}
+.pager__h h3{font:700 19px/1.2 var(--head)}
+.pager__h p{font-size:14px;color:var(--muted)}
+.pager{width:clamp(236px,calc((100vh - 300px)*.62),300px);aspect-ratio:.62;border-radius:34px;padding:20px;display:flex;flex-direction:column;gap:10px;color:#cfd6dc;
+  background:linear-gradient(155deg,#41484f 0%,#1e2226 38%,#0d0f11 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -8px 14px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.6),0 16px 24px -16px rgba(0,0,0,.55);
+  container-type:inline-size;flex:none}
+.pager.vib{animation:shake 90ms linear 9}
+@keyframes shake{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-3px,1px) rotate(-1.1deg)}75%{transform:translate(3px,-1px) rotate(1.1deg)}}
+.pager__top{display:flex;align-items:center;justify-content:space-between;height:14px;padding:0 6px}
+.led{width:11px;height:11px;border-radius:50%;background:#3a4147;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.grille{width:54px;height:8px;background:radial-gradient(circle,#0a0b0c 1.4px,transparent 1.6px) 0 0/6px 4px}
+[data-led="wait"] .led{background:#2f9e5b;box-shadow:0 0 6px rgba(47,158,91,.7)}
+[data-led="soon"] .led{background:#f07b16;box-shadow:0 0 9px #f07b16;animation:blink 1s steps(2,start) infinite}
+[data-led="call"] .led{background:#3ddc84;box-shadow:0 0 12px #3ddc84;animation:blink .45s steps(2,start) infinite}
+.pager.led-alert .led{background:#f07b16;box-shadow:0 0 12px #f07b16;animation:blink .3s steps(2,start) infinite}
+@keyframes blink{to{opacity:.25}}
+.lcd{flex:1;min-height:0;border-radius:10px;background:#b9c8a4;color:#17220f;font-family:var(--mono);line-height:1.15;padding:12px 13px;display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:inset 0 2px 7px rgba(0,0,0,.4),inset 0 0 0 1px rgba(0,0,0,.3)}
+.lcd__top{display:flex;justify-content:space-between;font-size:16px;font-size:max(14px,6cqw);border-bottom:1px dashed rgba(23,34,15,.5);padding-bottom:5px;margin-bottom:8px}
+.lcd__k{font-size:13px;font-size:max(13px,4.6cqw);letter-spacing:.08em;text-transform:uppercase;opacity:.82}
+.lcd__rank{font-size:84px;font-size:34cqw;line-height:.86;display:flex;align-items:baseline;gap:8px;margin:2px 0 8px}
+.lcd__rank small{font-size:14px;font-size:max(13px,5.4cqw)}
+.lcd__v{font-size:17px;font-size:max(15px,6.6cqw);margin-bottom:6px}
+.lcd__est{font-size:21px;font-size:max(17px,8.2cqw)}
+.lcd__msg{margin-top:auto;border-top:1px dashed rgba(23,34,15,.5);padding-top:6px;font-size:13px;font-size:max(13px,4.8cqw)}
+.lcd__big{font-size:34px;font-size:13.5cqw;line-height:1;background:#17220f;color:#b9c8a4;padding:8px 10px;border-radius:4px;margin:4px 0 12px;text-transform:uppercase}
+.lcd__mid{font-size:18px;font-size:max(15px,7cqw);margin-bottom:8px}
+.lcd__empty{margin:auto;text-align:center;font-size:17px;font-size:max(15px,6.6cqw)}
+.pager__brand{text-align:center;font:600 13px/1 var(--head);letter-spacing:.16em;text-transform:uppercase;color:#8d979f;padding:2px 0}
+.pager__keys{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.key{min-height:44px;border-radius:12px;border:1px solid #000;background:linear-gradient(#3a4046,#23272b);color:#dfe5ea;font-size:13px;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.16);padding:0 4px}
+.key:active{background:#1b1e21}
+.key[aria-pressed="false"]{color:#8d979f}
+.pick{width:100%;max-width:300px;display:grid;gap:6px}
+.pick select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 12px;font-weight:600;font-size:15px}
+.leds{font-size:13px;color:var(--muted);line-height:1.45;max-width:300px;text-align:center}
+
+/* ---------- bande IA ---------- */
+.band{background:var(--band);color:var(--band-ink);margin-top:72px;border-block:1px solid var(--band-line);scroll-margin-top:56px}
+.band .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;padding-top:64px;padding-bottom:64px;align-items:center}
+.band .sub,.band .k{color:var(--band-muted)}
+.res{margin-top:28px;border-top:1px solid var(--band-line);padding-top:20px}
+.res .res__v{font:700 clamp(42px,5.4vw,68px)/1 var(--head);letter-spacing:-.03em;margin:8px 0 10px;font-variant-numeric:tabular-nums;color:var(--band-ink);max-width:none}
+.res p{color:var(--band-muted);font-size:15px;max-width:52ch}
+.fx li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:4px 18px;align-items:center;padding:14px 0;border-bottom:1px solid var(--band-line)}
+.fx li:first-child{border-top:1px solid var(--band-line)}
+.fx h3{font:600 16px/1.3 var(--font)}
+.fx small{grid-column:1/-1;color:var(--band-muted);font-size:14px;line-height:1.4}
+.fx__bar{height:8px;border-radius:4px;background:var(--band-track);overflow:hidden}
+.fx__bar i{display:block;height:100%;background:var(--band-ink);border-radius:4px;transition:width .4s ease}
+.fx__val{font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;min-width:11ch;text-align:right;white-space:nowrap}
+.eq{margin-top:18px;font-size:15px;color:var(--band-muted);text-wrap:pretty}
+.eq b{color:var(--band-ink);font-weight:600}
+
+/* ---------- prévision ---------- */
+.flux{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:40px;align-items:start}
+.flux h2{min-height:3.3em;font-size:clamp(25px,2.7vw,34px)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:24px}
+.kpi{background:var(--panel);padding:14px 16px}
+.kpi dt{font-size:14px;color:var(--muted);line-height:1.3}
+.kpi dd{font:700 32px/1.1 var(--head);letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi dd small{display:block;font:400 13.5px/1.3 var(--font);letter-spacing:0;color:var(--muted);margin-top:4px}
+.kpi dd.is-over{color:var(--alarm-ink)}
+.opts{display:grid;gap:14px;margin-top:22px}
+.seg legend{font-size:14px;font-weight:600;margin-bottom:6px}
+.seg__in{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);width:fit-content;max-width:100%}
+.seg label{position:relative;flex:1 1 auto}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;width:100%;height:100%}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;font-size:15px;font-weight:500;white-space:nowrap}
+.seg input:checked + span{background:var(--ink);color:var(--panel)}
+.seg input:focus-visible + span{outline:3px solid var(--alarm);outline-offset:-3px}
+.chk{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:500;font-size:15px;cursor:pointer;width:fit-content}
+.chk input{width:20px;height:20px;accent-color:var(--alarm);margin:0}
+.viz{padding:16px 16px 14px}
+.viz__h{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px}
+.viz__h h3{font:700 17px/1.2 var(--head)}
+.viz__h span{font-size:13.5px;color:var(--muted)}
+.chart{position:relative;min-height:320px;height:42vh;max-height:440px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%;font-family:var(--font);overflow:visible}
+.g{stroke:var(--grid);stroke-width:1}
+.g0{stroke:var(--line)}
+.ax{fill:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.bar{fill:var(--bar)}
+.bar.over{fill:var(--alarm)}
+.bar.hot{opacity:.75}
+.wk-out{stroke:var(--muted);stroke-width:1.5}
+.wk-in{stroke:var(--panel);stroke-width:1.5;opacity:.75}
+.cap{stroke:var(--alarm);stroke-width:1.5;stroke-dasharray:6 4}
+.lbl{fill:var(--ink);font-size:13px;font-weight:600;paint-order:stroke;stroke:var(--panel);stroke-width:5px;stroke-linejoin:round}
+.day{stroke:var(--line);stroke-dasharray:2 4}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--panel);font-size:13.5px;line-height:1.35;padding:8px 10px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-100%);z-index:2;font-variant-numeric:tabular-nums}
+.tip b{display:block;font-weight:600}
+.keyl{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--muted);margin-top:10px}
+.keyl span{display:inline-flex;align-items:center;gap:7px}
+.keyl i{width:12px;height:12px;border-radius:2px;background:var(--bar);flex:none}
+.keyl i.o{background:var(--alarm)}
+.keyl i.c{height:0;width:18px;border-top:2px dashed var(--alarm);border-radius:0;background:none}
+.keyl i.w{width:2px;height:14px;background:var(--muted);border-radius:0;margin:0 5px}
+.viz details{margin-top:10px;font-size:14px}
+.viz summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;width:fit-content}
+.dt th,.dt td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line-soft);font-size:14px}
+.dt-wrap{max-height:260px;overflow:auto}
+
+/* ---------- garde-fous, questions, QR ---------- */
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px;margin-top:28px;border-top:1px solid var(--line)}
+.cols li{padding-top:22px}
+.cols .ic{width:30px;height:30px;color:var(--alarm-ink)}
+.cols h3{font:700 20px/1.2 var(--head);margin:12px 0 8px}
+.cols p{color:var(--muted);text-wrap:pretty}
+.faq{margin-top:24px;border-top:1px solid var(--line);max-width:920px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:56px;padding:8px 0;font:600 17px/1.3 var(--head)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 26px/1 var(--font);color:var(--muted);flex:none}
+.faq details[open] summary::after{content:"−"}
+.faq p{color:var(--muted);padding:0 0 18px;max-width:72ch;text-wrap:pretty}
+.faq dl{padding:0 0 18px;display:grid;gap:8px;max-width:72ch;color:var(--muted)}
+.faq dt{display:inline;font-weight:600;color:var(--ink)}
+.faq dd{display:inline}
+.qr{display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:center;padding:24px;margin-top:0}
+.qr svg{width:188px;height:188px;border-radius:6px;background:#fff}
+.qr h2{font-size:clamp(24px,2.6vw,32px)}
+.qr__url{font-family:var(--mono);font-size:17px;margin-top:14px;word-break:break-all}
+footer{margin-top:72px;border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:14px}
+footer p + p{margin-top:6px}
+
+/* ---------- démo guidée ---------- */
+.demo{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(880px,calc(100% - 32px));z-index:40;background:var(--ink);color:var(--panel);border-radius:12px;padding:14px 16px 14px 20px;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
+.demo[hidden]{display:none}
+.demo__n{font:700 14px/1 var(--head);letter-spacing:.06em;text-transform:uppercase;opacity:.7;white-space:nowrap}
+.demo__t{font-size:17px;line-height:1.35;font-weight:500;text-wrap:pretty}
+.demo .btn{background:transparent;color:inherit;border-color:currentColor;min-height:44px}
+body.demo-on{padding-bottom:120px}
+
+/* ---------- adaptatif ---------- */
+@media (max-width:1100px){
+  .top{position:static}
+  .chips{order:3;width:100%}
+  .sec{scroll-margin-top:12px}
+  .a-pager{top:16px}
+}
+@media (max-width:1023px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:36px;padding-top:40px}
+  .sim{grid-template-columns:minmax(0,1fr);grid-template-areas:"pager" "ctl" "journal" "circuit" "queue"}
+  .a-pager{position:static;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"dev h" "dev pick" "dev leds";justify-content:center;align-content:center;gap:12px 32px;padding:8px 0 12px}
+  .pager{grid-area:dev;width:264px}
+  .pager__h{grid-area:h;text-align:left;align-self:end}
+  .pick{grid-area:pick}
+  .leds{grid-area:leds;text-align:left;align-self:start}
+  .band .wrap,.flux{grid-template-columns:minmax(0,1fr);gap:32px}
+  .flux h2{min-height:0}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .cols li{padding-bottom:22px;border-bottom:1px solid var(--line)}
+  .cols{border-bottom:0}
+}
+@media (max-width:760px){
+  .circuit{flex-direction:column}
+  .st{display:grid;grid-template-columns:24px minmax(0,1fr);gap:2px 12px;align-items:start}
+  .st h3{margin-top:0}
+  .st .st__v,.st .st__r{grid-column:2}
+  .wire{flex:0 0 26px;width:2px;height:26px}
+  .pk{left:50%;top:0}
+  .wire.run .pk{animation-name:ty}
+}
+@media (max-width:640px){
+  .wrap{padding-left:16px;padding-right:16px}
+  .sec{padding-top:52px}
+  .band{margin-top:52px}
+  .band .wrap{padding-top:44px;padding-bottom:44px}
+  .brand span{display:none}
+  .chip{white-space:normal}
+  .lead{font-size:17px}
+  .cta .btn{flex:1 1 100%}
+  .a-pager{display:flex;gap:12px}
+  .pager__h{order:-1;text-align:center;align-self:center}
+  .leds{text-align:center;align-self:center}
+  .btns{display:grid;grid-template-columns:1fr 1fr}
+  .btns .btn{padding:0 8px}
+  .btns .btn:last-child{grid-column:1/-1}
+  .sl{grid-template-columns:minmax(0,1fr) 2.2ch;width:100%}
+  .sl span{grid-column:1/-1;margin-bottom:-10px}
+  .sliders .btn{margin-left:0;width:100%}
+  .journal{grid-template-columns:minmax(0,1fr)}
+  .net{padding:14px}
+  .queue{padding:14px 12px}
+  .qt thead{display:none}
+  .qt tbody tr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"rank id tri" "rank step est";gap:2px 10px;padding:10px 6px;border-bottom:1px solid var(--line-soft)}
+  .qt td{padding:0;border:0;font-size:14.5px}
+  .c-rank{grid-area:rank;align-self:center;width:auto}.c-id{grid-area:id}.c-tri{grid-area:tri;justify-self:end}.c-step{grid-area:step;color:var(--muted)}.c-est{grid-area:est;justify-self:end;text-align:right}
+  .c-since{display:none}
+  .is-vital .c-step{color:inherit}
+  .qt tr.is-empty{display:block}
+  .fx li{grid-template-columns:minmax(0,1fr) auto}
+  .fx__bar{grid-column:1/-1;grid-row:2}
+  .fx__val{min-width:0}
+  .kpi dd{font-size:27px}
+  .seg__in{width:100%}
+  .seg span{padding:0 10px;font-size:14.5px}
+  .viz{padding:12px 10px}
+  .qr{grid-template-columns:minmax(0,1fr);justify-items:start;padding:18px}
+  .demo{grid-template-columns:1fr auto;bottom:10px;padding:12px 14px}
+  .demo__n{grid-column:1}
+  .demo__t{grid-column:1/-1;grid-row:2;font-size:15.5px}
+  .demo .btn{grid-column:2;grid-row:1}
+  body.demo-on{padding-bottom:190px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#sim">Aller au simulateur</a>
+
+<header class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="#haut"><i aria-hidden="true"></i>Bip’Urgences <span>Démonstration · données fictives</span></a>
+    <ul class="chips" aria-live="polite" aria-label="État du système">
+      <li class="chip"><span class="dot"></span>Données sorties de l’hôpital : <b>0 octet</b></li>
+      <li class="chip"><span class="dot" id="netDot"></span><b id="netTxt">Internet connecté</b></li>
+      <li class="chip">Heure du service : <b id="clock">10:42</b></li>
+    </ul>
+    <button class="tbtn" id="bTheme" type="button">Thème sombre</button>
+  </div>
+</header>
+
+<main id="haut">
+<section class="hero wrap">
+  <div>
+    <p class="k">Projet étudiant d’innovation en santé · démo interactive</p>
+    <h1>L’attente de chaque patient, prédite sur place et affichée dans sa main.</h1>
+    <p class="lead">Aux urgences, on attend souvent des heures sans savoir quand viendra son tour. Avec Bip’Urgences, chaque patient reçoit un bipeur qui affiche son rang, l’étape en cours et une estimation de son attente. Le calcul est fait par une IA installée dans l’hôpital : aucune donnée n’en sort.</p>
+    <p class="lead">Cette page simule le système en direct. Chaque événement déclenche un nouveau calcul, envoyé par radio aux bipeurs. La même IA prévoit aussi l’afflux des 24 prochaines heures pour la direction.</p>
+    <div class="cta">
+      <button class="btn btn--ink" id="bDemo" type="button">Lancer la démo guidée <small>1 min</small></button>
+      <a class="btn" href="#sim">Essayer moi-même</a>
+    </div>
+  </div>
+  <div>
+    <p class="k steps__k">Le principe en trois temps</p>
+    <ol class="steps">
+      <li><b>1</b><h3>À l’accueil, l’infirmier remet un bipeur</h3><p>Il évalue la gravité de chaque patient (c’est le « tri ») et lui confie un petit boîtier sans fil, identifié par un numéro anonyme.</p></li>
+      <li><b>2</b><h3>Dans l’hôpital, un serveur estime l’attente</h3><p>Il refait le calcul dès que quelque chose change : une arrivée, un patient appelé, un médecin en plus ou en moins.</p></li>
+      <li><b>3</b><h3>Dans sa main, le patient sait où il en est</h3><p>Le bipeur affiche son rang et une fourchette d’attente. Il sonne et vibre quand son tour arrive : plus besoin de guetter son nom.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="wrap sec" id="sim">
+  <h2>Le simulateur : prenez la place du service</h2>
+  <p class="sub">Déclenchez un événement et suivez le point rouge : l’information part du logiciel des urgences, passe par le serveur IA, puis arrive par radio sur le bipeur, qui sonne quand le patient est concerné.</p>
+
+  <div class="sim">
+    <div class="panel net a-circuit">
+      <div class="lan">
+        <span class="k lan__k">Réseau local de l’hôpital</span>
+        <div class="circuit" id="circuit">
+          <div class="st">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4M7 8.5h6M7 11.5h4"/></svg>
+            <h3>Logiciel des urgences</h3>
+            <p class="st__v" id="stSoft">7 patients en attente</p>
+            <p class="st__r">Là où l’infirmier enregistre les patients.</p>
+          </div>
+          <div class="wire" aria-hidden="true"><i class="pk"></i></div>
+          <div class="st st--ai">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="7" rx="1.5"/><rect x="4" y="14" width="16" height="7" rx="1.5"/><path d="M8 6.5h.01M8 17.5h.01M12 10v4"/></svg>
+            <h3>Serveur IA local</h3>
+            <p class="st__v" id="stAi">Dernier calcul 10:42 (0,3 s)</p>
+            <p class="st__r">Il estime l’attente de chacun.</p>
+          </div>
+          <div class="wire" aria-hidden="true"><i class="pk"></i></div>
+          <div class="st">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v10M8 21h8"/><circle cx="12" cy="8" r="1.7"/><path d="M8.2 11.8a5.4 5.4 0 0 1 0-7.6M15.8 4.2a5.4 5.4 0 0 1 0 7.6M5.4 14.6a9.3 9.3 0 0 1 0-13.2M18.6 1.4a9.3 9.3 0 0 1 0 13.2"/></svg>
+            <h3>Émetteur radio</h3>
+            <p class="st__v" id="stRadio">7 bipeurs actifs</p>
+            <p class="st__r">Il transmet sans Wi-Fi ni téléphone.</p>
+          </div>
+          <div class="wire" aria-hidden="true"><i class="pk"></i></div>
+          <div class="st">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><rect x="9.5" y="6" width="5" height="6" rx=".6"/><path d="M10 16h.01M14 16h.01"/></svg>
+            <h3>Bipeurs</h3>
+            <p class="st__v">Rang, étape, estimation</p>
+            <p class="st__r">Dans la main de chaque patient.</p>
+          </div>
+        </div>
+      </div>
+      <p class="cloud" id="cloud">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z"/><path d="M4 4l16 16"/></svg>
+        <span id="cloudTxt">Aucun cloud externe : tout est calculé et stocké dans l’hôpital.</span>
+      </p>
+    </div>
+
+    <div class="panel journal a-journal" aria-live="polite">
+      <span class="k">Ce qui vient de se passer</span>
+      <p id="journal"></p>
+    </div>
+
+    <div class="panel ctl a-ctl">
+      <div>
+        <h3 class="k">Déclencher un événement</h3>
+        <div class="btns">
+          <button class="btn" id="bNew" type="button">Nouveau patient</button>
+          <button class="btn btn--alarm" id="bVital" type="button">Urgence vitale</button>
+          <button class="btn" id="bCall" type="button">Appeler le suivant</button>
+          <button class="btn" id="bTime" type="button">+10 min</button>
+          <button class="btn" id="bNet" type="button">Couper Internet</button>
+        </div>
+      </div>
+      <div>
+        <h3 class="k">Régler le service</h3>
+        <div class="sliders">
+          <label class="sl"><span>Patients en attente</span><input type="range" id="rPat" min="0" max="20" step="1" value="7"><output id="oPat" for="rPat">7</output></label>
+          <label class="sl"><span>Médecins présents</span><input type="range" id="rDoc" min="1" max="6" step="1" value="3"><output id="oDoc" for="rDoc">3</output></label>
+          <button class="btn btn--ghost" id="bReset" type="button">Réinitialiser</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel queue a-queue">
+      <div class="queue__h">
+        <h3>File d’attente vue par le serveur</h3>
+        <span id="qCount"></span>
+      </div>
+      <table class="qt">
+        <thead><tr><th class="k">Rang</th><th class="k">Bipeur</th><th class="k">Tri</th><th class="k">Étape</th><th class="k">Arrivé depuis</th><th class="k">Estimation IA</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <ul class="legend" id="triLegend" aria-label="Niveaux de tri"></ul>
+      <p class="note">Patients fictifs pour la démonstration. Touchez une ligne pour afficher son bipeur. L’ordre de passage vient du tri infirmier (du plus grave au moins grave, puis du plus ancien au plus récent) : l’IA ne fait que l’estimer.</p>
+    </div>
+
+    <div class="a-pager">
+      <div class="pager__h">
+        <h3>Dans la main du patient</h3>
+        <p>Ce que voit la personne qui attend.</p>
+      </div>
+      <div class="pager" id="pager" data-led="wait">
+        <div class="pager__top" aria-hidden="true"><span class="led"></span><span class="grille"></span></div>
+        <div class="lcd" id="lcd" role="status" aria-live="polite"></div>
+        <div class="pager__brand" aria-hidden="true">Bip’Urgences</div>
+        <div class="pager__keys">
+          <button class="key" id="kSound" type="button" aria-pressed="true">Son activé</button>
+          <button class="key" id="kTest" type="button">Tester le bip</button>
+        </div>
+      </div>
+      <label class="pick"><span class="k">Bipeur affiché</span><select id="pick"></select></label>
+      <p class="leds">Voyant vert fixe : en attente. Orange clignotant : bientôt son tour. Vert clignotant, bip et vibration : c’est à lui.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="ia">
+  <div class="wrap">
+    <div>
+      <h2>Ce que l’IA regarde pour estimer l’attente</h2>
+      <p class="sub">Le modèle est entraîné sur l’historique du service et refait son calcul à chaque événement. Il ne touche jamais à l’ordre de passage : il se contente de prévoir combien de temps il reste.</p>
+      <div class="res" aria-live="polite">
+        <p class="k" id="resFor">Pour le bipeur B-14</p>
+        <p class="res__v" id="resVal">—</p>
+        <p>Une fourchette plutôt qu’une heure précise, pour rester honnête : une urgence vitale peut toujours passer devant.</p>
+      </div>
+    </div>
+    <div>
+      <ul class="fx" id="fx"></ul>
+      <p class="eq" id="eq"></p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap sec" id="flux">
+  <div class="flux">
+    <div>
+      <p class="k">Prévision des flux · option pour la direction</p>
+      <h2 id="fcTitle" aria-live="polite" style="margin-top:10px">—</h2>
+      <p class="sub">La même IA anticipe le nombre d’arrivées heure par heure. La direction voit à l’avance quand le service va déborder et combien de médecins ou de lits prévoir. Changez les conditions pour voir la prévision réagir.</p>
+      <dl class="kpis">
+        <div class="kpi"><dt>Arrivées prévues sur 24 h</dt><dd id="kTotal">—</dd></div>
+        <div class="kpi"><dt>Heure du pic</dt><dd id="kPeak">—</dd></div>
+        <div class="kpi"><dt>Heures au-dessus de la capacité</dt><dd id="kOver">—</dd></div>
+        <div class="kpi"><dt>Lits d’aval à prévoir</dt><dd id="kBeds">—</dd></div>
+      </dl>
+      <div class="opts">
+        <fieldset class="seg"><legend>Jour</legend><div class="seg__in">
+          <label><input type="radio" name="day" value="lun" checked><span>Lundi</span></label>
+          <label><input type="radio" name="day" value="sem"><span>Mardi à vendredi</span></label>
+          <label><input type="radio" name="day" value="we"><span>Week-end</span></label>
+        </div></fieldset>
+        <fieldset class="seg"><legend>Météo</legend><div class="seg__in">
+          <label><input type="radio" name="wx" value="normale" checked><span>Normale</span></label>
+          <label><input type="radio" name="wx" value="verglas"><span>Verglas</span></label>
+          <label><input type="radio" name="wx" value="canicule"><span>Canicule</span></label>
+        </div></fieldset>
+        <label class="chk"><input type="checkbox" id="flu">Épidémie de grippe</label>
+        <label class="sl"><span>Médecins présents</span><input type="range" id="rDoc2" min="1" max="6" step="1" value="3"><output id="oDoc2" for="rDoc2">3</output></label>
+      </div>
+    </div>
+    <figure class="panel viz">
+      <div class="viz__h"><h3>Arrivées prévues par heure</h3><span id="vizSub"></span></div>
+      <div class="chart" id="chart"><svg id="chartSvg" role="img" aria-label="Histogramme des arrivées prévues sur les 24 prochaines heures"></svg><div class="tip" id="tip" hidden></div></div>
+      <div class="keyl" aria-hidden="true">
+        <span><i></i>Arrivées prévues</span>
+        <span><i class="o"></i>Au-dessus de la capacité</span>
+        <span><i class="c"></i>Capacité de l’équipe</span>
+        <span><i class="w"></i>Incertitude ± 15 %</span>
+      </div>
+      <details><summary>Voir les chiffres heure par heure</summary>
+        <div class="dt-wrap"><table class="dt"><thead><tr><th>Heure</th><th>Arrivées prévues</th><th>Fourchette</th><th>Capacité</th></tr></thead><tbody id="fcRows"></tbody></table></div>
+      </details>
+      <figcaption class="note">Calculé à partir de chiffres agrégés et anonymes : le nombre de passages par heure, jamais des dossiers de patients. La météo et les alertes épidémiques entrent dans l’hôpital, rien n’en sort.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="wrap sec" id="garde">
+  <h2>Les garde-fous</h2>
+  <p class="sub">Trois règles que le système respecte, quoi qu’il arrive.</p>
+  <ul class="cols">
+    <li>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5v-3a4 4 0 0 1 8 0v3"/></svg>
+      <h3>Des données qui ne sortent pas</h3>
+      <p>Le bipeur ne connaît qu’un numéro anonyme, effacé dès que le patient le rend. Tout est calculé et stocké dans l’hôpital, qui reste responsable du traitement ; nous n’intervenons que comme sous-traitant.</p>
+    </li>
+    <li>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8-7.5 9.5-4.3-1.5-7.5-4.9-7.5-9.5V6z"/><path d="M12 8.5v6M9 11.5h6"/></svg>
+      <h3>Un patient en sécurité</h3>
+      <p>C’est l’infirmier d’accueil qui décide qui reçoit un bipeur. Les urgences vitales ne passent jamais par la file : elles sont prises en charge immédiatement.</p>
+    </li>
+    <li>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0zM12 17v4"/></svg>
+      <h3>Robuste en cas de panne</h3>
+      <p>Sans Internet, le réseau local continue de fonctionner normalement. Et si le système s’arrête, l’appel à la voix reste en secours, comme aujourd’hui.</p>
+    </li>
+  </ul>
+</section>
+
+<section class="wrap sec" id="faq">
+  <h2>Les questions qu’on nous pose</h2>
+  <div class="faq">
+    <details><summary>L’IA décide-t-elle qui passe en premier ?</summary><p>Non. L’ordre de passage vient uniquement du tri réalisé par l’infirmier d’accueil, comme aujourd’hui. L’IA ne fait qu’estimer combien de temps cela va prendre, puis l’affiche sur le bipeur.</p></details>
+    <details><summary>Pourquoi une fourchette et pas une heure précise ?</summary><p>Parce qu’aux urgences rien n’est certain : une urgence vitale peut arriver à tout moment et passer devant. Annoncer « 25 à 40 min » est plus honnête qu’annoncer « 32 min », et le bipeur se met à jour dès que la situation change.</p></details>
+    <details><summary>Que deviennent les données des patients ?</summary><p>Le bipeur ne connaît qu’un numéro anonyme, par exemple B-14 : jamais un nom, jamais un diagnostic. Les calculs sont faits sur un serveur placé dans l’hôpital, rien n’est envoyé sur Internet, et le numéro est effacé quand le patient rend son bipeur.</p></details>
+    <details><summary>Et si le système tombe en panne ?</summary><p>Le réseau est interne à l’hôpital : une coupure d’Internet ne change rien, vous pouvez l’essayer dans le simulateur. Si le serveur ou un bipeur tombe en panne, l’équipe appelle les patients à la voix, exactement comme aujourd’hui.</p></details>
+    <details><summary>Tous les patients reçoivent-ils un bipeur ?</summary><p>Non, c’est l’infirmier d’accueil qui décide. Les urgences vitales sont prises en charge tout de suite, sans file ni bipeur, et un patient fragile ou désorienté reste sous surveillance directe.</p></details>
+    <details><summary>Que veulent dire « tri », « box » et « lits d’aval » ?</summary>
+      <dl>
+        <div><dt>Tri : </dt><dd>le niveau de gravité attribué par l’infirmier à l’arrivée, de 1 (vital) à 5 (non urgent). Il fixe l’ordre de passage.</dd></div>
+        <div><dt>Box : </dt><dd>la salle d’examen où le médecin reçoit le patient.</dd></div>
+        <div><dt>Déchocage : </dt><dd>la salle réservée aux urgences vitales.</dd></div>
+        <div><dt>Lits d’aval : </dt><dd>les lits des autres services, pour les patients qu’il faut hospitaliser après les urgences. S’ils manquent, les urgences se bouchent.</dd></div>
+        <div><dt>Réseau local : </dt><dd>le réseau informatique interne de l’hôpital, qui fonctionne sans Internet.</dd></div>
+      </dl>
+    </details>
+  </div>
+</section>
+
+<section class="wrap sec" id="qr">
+  <div class="panel qr">
+    <div id="qrBox" role="img" aria-label="QR code vers la démo"></div>
+    <div>
+      <h2>À essayer sur votre téléphone</h2>
+      <p class="sub">Scannez ce code avec l’appareil photo : la démo s’ouvre dans le navigateur, sans rien installer. Sur Android, le téléphone vibre vraiment quand le bipeur sonne.</p>
+      <p class="qr__url" id="qrUrl"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Prototype de démonstration : patients, durées et calculs sont fictifs et simplifiés. Bip’Urgences est un nom de travail.</p>
+    <p>Cette page ne collecte aucune donnée, ne dépose aucun cookie et n’envoie aucune requête vers l’extérieur.</p>
+  </div>
+</footer>
+
+<div class="demo" id="demoBar" role="status" aria-live="polite" hidden>
+  <span class="demo__n" id="demoN"></span>
+  <p class="demo__t" id="demoT"></p>
+  <button class="btn" id="demoStop" type="button">Arrêter</button>
+</div>
+
+<noscript><p style="padding:24px;text-align:center">Cette démo a besoin de JavaScript pour fonctionner.</p></noscript>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- constantes ---------- */
+const PUBLIC_URL = 'https://kenziboughadou.github.io/bip-urgences/';
+const TRI = {
+  1: { l: 'Vital', c: '#e8251a', m: 45 },
+  2: { l: 'Très urgent', c: '#f07b16', m: 30 },
+  3: { l: 'Urgent', c: '#d9b20f', m: 24 },
+  4: { l: 'Peu urgent', c: '#2f9e5b', m: 16 },
+  5: { l: 'Non urgent', c: '#3b7dd8', m: 11 }
+};
+const MAX_PATIENTS = 20, MAX_VITAL = 3, BEDS = 4, RATE = 1.9;
+const BOXES = [2, 5, 1, 3, 4, 6];
+const PROFILE = [1.6, 1.3, 1.1, 1, 0.9, 1, 1.4, 2.4, 3.9, 5.1, 5.6, 5.5, 4.9, 4.6, 4.5, 4.4, 4.6, 5, 5.4, 5.6, 5.2, 4.3, 3.2, 2.3];
+const JOURNAL_0 = 'Rien pour l’instant. Appuyez sur un bouton ci-dessous, par exemple « Urgence vitale », et regardez l’information circuler jusqu’au bipeur.';
+
+/* ---------- outils ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const NB = ' ';
+const fr = s => String(s)
+  .replace(/ ([:;?!»])/g, NB + '$1')
+  .replace(/« /g, '«' + NB)
+  .replace(/(\d) (h|min|s|%|lits?|octets?|pers|médecins?|patients?)(?![\wà-ÿ])/g, '$1' + NB + '$2');
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in attrs || {}) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  kids.flat().forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : fr(c)); });
+  return e;
+}
+const setText = (el, s) => { el.textContent = fr(s); };
+const pad = n => String(n).padStart(2, '0');
+const hhmm = t => pad(Math.floor(t / 60) % 24) + ':' + pad(t % 60);
+const r5 = x => Math.round(x / 5) * 5;
+const rnd = n => Math.floor(Math.random() * n);
+const dec = (x, d = 1) => x.toFixed(d).replace('.', ',');
+const plural = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+
+/* ---------- état ---------- */
+function initial() {
+  return {
+    t: 10 * 60 + 42, docs: 3, net: true, seq: 18, sel: 'B-14', called: null, msg: '', calc: '10:42',
+    done: 0,   // minutes de soins déjà réalisées depuis le dernier appel
+    calls: 0,
+    list: [['B-11', 2, 18], ['B-12', 3, 52], ['B-13', 3, 31], ['B-14', 4, 64], ['B-15', 4, 40], ['B-16', 5, 75], ['B-17', 5, 22]]
+      .map(([id, tri, since], k) => ({ id, tri, since, n: 11 + k }))
+  };
+}
+let state = initial();
+const fc = { day: 'lun', wx: 'normale', flu: false };
+const prefs = { sound: store.get('bip-sound') !== 'off' };
+
+/* ---------- modèle ---------- */
+const coef = t => { const hr = Math.floor(t / 60) % 24; return (hr >= 10 && hr < 13) || (hr >= 18 && hr < 22) ? 1.2 : hr < 7 ? 0.85 : 1; };
+const queue = () => state.list.slice().sort((a, b) => a.tri - b.tri || b.since - a.since || a.n - b.n);
+const waiting = () => state.list.filter(p => p.tri !== 1);
+function estimate(Q, i) {
+  const p = Q[i];
+  if (p.tri === 1) return { vital: true, text: 'Prise en charge immédiate' };
+  const aheadMin = Q.slice(0, i).reduce((s, x) => s + TRI[x.tri].m, 0);
+  const left = Math.max(0, aheadMin - state.done);
+  const c = coef(state.t);
+  const raw = left / state.docs * c;
+  if (i === 0) return { first: true, text: 'moins de 5 min', ahead: 0, aheadMin: 0, left: 0, raw: 0, c };
+  const lo = Math.max(5, r5(raw * 0.85));
+  const hi = Math.max(lo + 5, r5(raw * 1.15) + 5);
+  return { text: lo + ' à ' + hi + ' min', lo, hi, ahead: i, aheadMin, left, raw, c };
+}
+function view() {
+  const Q = queue();
+  const i = Q.findIndex(p => p.id === state.sel);
+  if (i >= 0) {
+    const rank = Q.slice(0, i + 1).filter(p => p.tri !== 1).length;
+    return { mode: 'wait', Q, i, p: Q[i], rank, total: Q.filter(p => p.tri !== 1).length, e: estimate(Q, i) };
+  }
+  if (state.called && state.called.id === state.sel) return { mode: 'called', id: state.sel, box: state.called.box };
+  return { mode: 'empty' };
+}
+function fixSel() {
+  if (state.list.some(p => p.id === state.sel && p.tri !== 1)) return;
+  if (state.called && state.called.id === state.sel) return;
+  const f = queue().find(p => p.tri !== 1);
+  state.sel = f ? f.id : null;
+}
+
+/* ---------- rendu : système ---------- */
+const el = {
+  clock: $('#clock'), netDot: $('#netDot'), netTxt: $('#netTxt'), stSoft: $('#stSoft'), stAi: $('#stAi'), stRadio: $('#stRadio'),
+  cloud: $('#cloud'), cloudTxt: $('#cloudTxt'), journal: $('#journal'), rows: $('#rows'), qCount: $('#qCount'), pick: $('#pick'),
+  pager: $('#pager'), lcd: $('#lcd'), bNet: $('#bNet'), rPat: $('#rPat'), oPat: $('#oPat'), rDoc: $('#rDoc'), oDoc: $('#oDoc'),
+  rDoc2: $('#rDoc2'), oDoc2: $('#oDoc2'), fx: $('#fx'), eq: $('#eq'), resFor: $('#resFor'), resVal: $('#resVal')
+};
+const setJournal = s => setText(el.journal, s);
+
+function renderStatus() {
+  const nW = waiting().length, nAll = state.list.length;
+  el.clock.textContent = hhmm(state.t);
+  el.netDot.className = 'dot' + (state.net ? '' : ' dot--off');
+  el.netTxt.textContent = state.net ? 'Internet connecté' : 'Internet coupé';
+  setText(el.stSoft, plural(nAll, 'patient') + ' en attente');
+  setText(el.stAi, 'Dernier calcul ' + state.calc + ' (0,3 s)');
+  setText(el.stRadio, nW + ' bipeur' + (nW > 1 ? 's actifs' : ' actif'));
+  el.cloud.classList.toggle('is-off', !state.net);
+  setText(el.cloudTxt, state.net
+    ? 'Aucun cloud externe : tout est calculé et stocké dans l’hôpital.'
+    : 'Internet coupé : le système continue de fonctionner, rien ne dépend de l’extérieur.');
+  el.bNet.textContent = state.net ? 'Couper Internet' : 'Rétablir Internet';
+  el.bNet.setAttribute('aria-pressed', String(!state.net));
+  el.rPat.value = nW; el.oPat.textContent = nW;
+  el.rDoc.value = el.rDoc2.value = state.docs; el.oDoc.textContent = el.oDoc2.textContent = state.docs;
+}
+
+const since = m => m <= 0 ? 'à l’instant' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + pad(m % 60);
+const triCell = t => h('span', { class: 'tri' }, h('i', { style: 'background:' + TRI[t].c }), t + ' · ' + TRI[t].l);
+
+function renderTable() {
+  const Q = queue();
+  el.rows.textContent = '';
+  let rank = 0;
+  Q.forEach((p, i) => {
+    const e = estimate(Q, i);
+    if (e.vital) {
+      el.rows.append(h('tr', { class: 'is-vital' },
+        h('td', { class: 'c-rank' }, '—'), h('td', { class: 'c-id' }, 'sans bipeur'), h('td', { class: 'c-tri' }, triCell(1)),
+        h('td', { class: 'c-step' }, 'Salle de déchocage'), h('td', { class: 'c-since' }, since(p.since)), h('td', { class: 'c-est' }, e.text)));
+      return;
+    }
+    rank++;
+    const selected = p.id === state.sel;
+    el.rows.append(h('tr', { class: selected ? 'is-sel' : null, onclick: () => selectPager(p.id) },
+      h('td', { class: 'c-rank' }, String(rank)),
+      h('td', { class: 'c-id' }, h('button', { class: 'rowbtn', type: 'button', 'aria-pressed': String(selected), 'aria-label': 'Afficher le bipeur ' + p.id }, p.id)),
+      h('td', { class: 'c-tri' }, triCell(p.tri)),
+      h('td', { class: 'c-step' }, e.first ? 'Appel imminent' : 'Attente médecin'),
+      h('td', { class: 'c-since' }, since(p.since)),
+      h('td', { class: 'c-est' }, e.text)));
+  });
+  if (!Q.length) el.rows.append(h('tr', { class: 'is-empty' }, h('td', { colspan: '6' }, 'Aucun patient en attente. Ajoutez-en avec « Nouveau patient » ou avec le curseur.')));
+  const nV = Q.length - waiting().length;
+  setText(el.qCount, plural(waiting().length, 'patient') + ' avec bipeur' + (nV ? ' · ' + plural(nV, 'urgence') + (nV > 1 ? ' vitales' : ' vitale') : ''));
+}
+
+function renderPick() {
+  const Q = queue().filter(p => p.tri !== 1);
+  el.pick.textContent = '';
+  if (state.called && state.called.id === state.sel) el.pick.append(h('option', { value: state.sel }, state.sel + ' · appelé au box ' + state.called.box));
+  Q.forEach((p, i) => el.pick.append(h('option', { value: p.id }, p.id + ' · rang ' + (i + 1) + ' · ' + TRI[p.tri].l)));
+  if (!el.pick.options.length) el.pick.append(h('option', { value: '' }, 'Aucun bipeur actif'));
+  el.pick.value = state.sel || '';
+  el.pick.disabled = !state.sel;
+}
+
+/* ---------- rendu : bipeur ---------- */
+function renderPager() {
+  const v = view();
+  const L = el.lcd;
+  L.textContent = '';
+  if (v.mode === 'wait') {
+    const first = v.e.first;
+    el.pager.dataset.led = first ? 'soon' : 'wait';
+    const msg = first ? 'C’est bientôt à vous. Restez à proximité.' : state.msg;
+    L.append(
+      h('div', { class: 'lcd__top' }, h('span', null, v.p.id), h('span', null, hhmm(state.t))),
+      h('div', { class: 'lcd__k' }, 'Votre rang'),
+      h('div', { class: 'lcd__rank' }, String(v.rank), h('small', null, 'sur ' + v.total)),
+      h('div', { class: 'lcd__k' }, 'Étape'),
+      h('div', { class: 'lcd__v' }, first ? 'appel imminent' : 'attente médecin'),
+      h('div', { class: 'lcd__k' }, 'Estimation'),
+      h('div', { class: 'lcd__est' }, v.e.text));
+    if (msg) L.append(h('div', { class: 'lcd__msg' }, msg));
+  } else if (v.mode === 'called') {
+    el.pager.dataset.led = 'call';
+    L.append(
+      h('div', { class: 'lcd__top' }, h('span', null, v.id), h('span', null, hhmm(state.t))),
+      h('div', { class: 'lcd__big' }, 'C’est à vous'),
+      h('div', { class: 'lcd__mid' }, 'Présentez-vous au box ' + v.box),
+      h('div', { class: 'lcd__v' }, 'Merci de votre patience'),
+      h('div', { class: 'lcd__msg' }, 'Le bipeur sera récupéré à l’entrée du box.'));
+  } else {
+    el.pager.dataset.led = 'off';
+    L.append(h('div', { class: 'lcd__empty' }, 'Aucun patient en attente'));
+  }
+}
+
+/* ---------- rendu : facteurs ---------- */
+function renderFactors() {
+  const v = view();
+  const c = coef(state.t), hr = Math.floor(state.t / 60) % 24;
+  const e = v.mode === 'wait' ? v.e : null;
+  const ahead = e ? e.ahead : 0, aheadMin = e ? e.aheadMin : 0;
+  setText(el.resFor, state.sel ? 'Pour le bipeur ' + state.sel : 'Aucun bipeur affiché');
+  setText(el.resVal, v.mode === 'called' ? 'C’est à vous' : e ? e.text : '—');
+  const cTxt = c > 1 ? 'heure de pointe' : c < 1 ? 'nuit calme' : 'heure normale';
+  const rows = [
+    ['Patients devant lui', ahead / 12, ahead + ' pers.', 'Chaque personne qui passe avant allonge l’attente.'],
+    ['Gravité des cas devant', aheadMin / 240, aheadMin + ' min de soins', 'Un cas grave occupe un médecin plus longtemps qu’un cas bénin.'],
+    ['Médecins présents', state.docs / 6, plural(state.docs, 'médecin'), 'Plus ils sont nombreux, plus la file avance vite.'],
+    ['Heure et jour', (c - 0.7) / 0.6, hr + ' h · × ' + dec(c, 2).replace(/,?0+$/, '') + ' (' + cTxt + ')', 'Aux heures de pointe, tout prend un peu plus de temps.'],
+    ['Lits disponibles en aval', BEDS / 10, BEDS + ' lits', 'Quand les autres services manquent de lits, les box se libèrent moins vite.']
+  ];
+  el.fx.textContent = '';
+  rows.forEach(([label, ratio, val, hint]) => el.fx.append(h('li', null,
+    h('h3', null, label),
+    h('div', { class: 'fx__bar', 'aria-hidden': 'true' }, h('i', { style: 'width:' + Math.round(Math.max(0.02, Math.min(1, ratio)) * 100) + '%' })),
+    h('span', { class: 'fx__val' }, val),
+    h('small', null, hint))));
+  el.eq.textContent = '';
+  if (e && !e.first) {
+    const doneTxt = state.done > 0 ? ' − ' + Math.round(Math.min(state.done, aheadMin)) + ' min déjà réalisées' : '';
+    el.eq.append(fr('Le calcul, simplifié : ' + (doneTxt ? '(' : '') + aheadMin + ' min de soins devant lui' + doneTxt + (doneTxt ? ')' : '') +
+      ' ÷ ' + plural(state.docs, 'médecin') + ' × ' + dec(c, 2).replace(/,?0+$/, '') + ' = ' + Math.round(e.raw) + ' min environ, soit une fourchette de '),
+      h('b', null, e.text), '.');
+  } else if (e && e.first) {
+    setText(el.eq, 'Personne devant lui : il sera le prochain appelé, dans moins de 5 min.');
+  } else if (v.mode === 'called') {
+    setText(el.eq, 'Ce patient vient d’être appelé : son attente est terminée.');
+  }
+}
+
+/* ---------- prévision ---------- */
+let FC = null, geo = null;
+function computeForecast() {
+  const h0 = Math.floor(state.t / 60) % 24;
+  const dayM = { lun: 1.12, sem: 1, we: 1.06 }[fc.day];
+  const cap = state.docs * RATE;
+  const hrs = [];
+  for (let i = 0; i < 24; i++) {
+    const hr = (h0 + i) % 24;
+    let v = PROFILE[hr] * dayM;
+    if (fc.flu) v *= 1.15;
+    if (fc.wx === 'verglas') v *= (hr >= 6 && hr < 13) ? 1.25 : 1.05;
+    if (fc.wx === 'canicule') v *= (hr >= 12 && hr < 20) ? 1.2 : 1.05;
+    hrs.push({ i, h: hr, v, next: h0 + i >= 24, over: v > cap });
+  }
+  const total = hrs.reduce((s, x) => s + x.v, 0);
+  const peak = hrs.reduce((a, b) => b.v > a.v ? b : a);
+  const over = hrs.filter(x => x.over).length;
+  const ranges = [];
+  let cur = null;
+  hrs.forEach(x => {
+    if (!x.over) return;
+    if (cur && cur.end === x.i - 1) cur.end = x.i; else ranges.push(cur = { start: x.i, end: x.i });
+  });
+  const txt = ranges.map(r => (hrs[r.start].next ? 'demain ' : '') + 'de ' + hrs[r.start].h + ' h à ' + ((hrs[r.end].h + 1) % 24) + ' h');
+  const more = txt.length - 2;
+  const list = txt.length > 2 ? txt[0] + ', ' + txt[1] + ' et sur ' + more + (more > 1 ? ' autres créneaux' : ' autre créneau')
+    : txt.join(' et ');
+  return { h0, hrs, cap, total, peak, over, need: Math.max(0, Math.ceil((peak.v - cap) / RATE)), list, beds: Math.round(total * 0.21) };
+}
+function renderForecast() {
+  const F = FC = computeForecast();
+  setText($('#fcTitle'), F.over === 0 ? 'Aucune saturation prévue sur les 24 prochaines heures'
+    : F.over === 24 ? 'Saturation prévue sur toute la période : il faudrait ' + plural(F.need, 'médecin') + ' de plus'
+    : 'Saturation prévue ' + F.list + ' : il faudrait ' + plural(F.need, 'médecin') + ' de plus');
+  $('#kTotal').textContent = Math.round(F.total);
+  const kp = $('#kPeak'); kp.textContent = '';
+  kp.append(fr((F.peak.next ? 'demain ' : '') + F.peak.h + ' h'), h('small', null, dec(F.peak.v) + ' arrivées par heure'));
+  const ko = $('#kOver'); ko.textContent = '';
+  ko.className = F.over ? 'is-over' : '';
+  ko.append(String(F.over), h('small', null, 'capacité : ' + dec(F.cap) + ' patients par heure'));
+  const kb = $('#kBeds'); kb.textContent = '';
+  kb.append(String(F.beds), h('small', null, 'environ 21 % des patients sont hospitalisés'));
+  setText($('#vizSub'), 'de ' + F.h0 + ' h aujourd’hui à ' + F.h0 + ' h demain');
+  const tb = $('#fcRows'); tb.textContent = '';
+  F.hrs.forEach(x => tb.append(h('tr', null,
+    h('td', null, (x.next ? 'demain ' : '') + x.h + ' h'), h('td', null, dec(x.v)),
+    h('td', null, dec(x.v * 0.85) + ' à ' + dec(x.v * 1.15)), h('td', null, x.over ? 'dépassée' : 'respectée'))));
+  $$('input[name=day]').forEach(r => { r.checked = r.value === fc.day; });
+  $$('input[name=wx]').forEach(r => { r.checked = r.value === fc.wx; });
+  $('#flu').checked = fc.flu;
+  drawChart();
+}
+function drawChart() {
+  const box = $('#chart'), svg = $('#chartSvg');
+  const W = Math.round(box.clientWidth), H = Math.round(box.clientHeight);
+  if (!FC || W < 80 || H < 80) return;
+  const F = FC;
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  const m = { l: 34, r: 8, t: 30, b: 44 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const top = Math.max(F.cap, ...F.hrs.map(x => x.v * 1.15));
+  const yMax = Math.max(4, Math.ceil(top * 1.12 / 2) * 2);
+  const y = v => m.t + ih - v / yMax * ih;
+  const band = iw / 24, bw = Math.max(3, Math.min(band - 2, band * 0.72));
+  const f = n => Math.round(n * 10) / 10;
+  let s = '';
+  for (let g = 0; g <= yMax; g += 2) {
+    s += '<line class="g' + (g ? '' : ' g0') + '" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + f(y(g)) + '" y2="' + f(y(g)) + '"/>' +
+      '<text class="ax" x="' + (m.l - 8) + '" y="' + f(y(g) + 4.5) + '" text-anchor="end">' + g + '</text>';
+  }
+  s += '<text class="ax" x="0" y="13">' + fr('Arrivées par heure') + '</text>';
+  const step = W < 520 ? 6 : 3;
+  F.hrs.forEach(x => {
+    const cx = m.l + band * (x.i + 0.5), x0 = cx - bw / 2, yt = y(x.v), rr = Math.min(3, bw / 2);
+    s += '<path class="bar' + (x.over ? ' over' : '') + '" data-i="' + x.i + '" d="M' + f(x0) + ' ' + f(y(0)) + 'V' + f(yt + rr) + 'q0 ' + (-rr) + ' ' + rr + ' ' + (-rr) + 'h' + f(bw - 2 * rr) + 'q' + rr + ' 0 ' + rr + ' ' + rr + 'V' + f(y(0)) + 'z"/>' +
+      '<line class="wk-in" x1="' + f(cx) + '" x2="' + f(cx) + '" y1="' + f(yt) + '" y2="' + f(y(x.v * 0.85)) + '"/>' +
+      '<line class="wk-out" x1="' + f(cx) + '" x2="' + f(cx) + '" y1="' + f(y(x.v * 1.15)) + '" y2="' + f(yt) + '"/>';
+    if (x.h % step === 0) s += '<text class="ax" x="' + f(cx) + '" y="' + (m.t + ih + 18) + '" text-anchor="middle">' + fr(x.h + ' h') + '</text>';
+    if (x.h === 0 && x.i > 0) {
+      const bx = f(m.l + band * x.i);
+      s += '<line class="day" x1="' + bx + '" x2="' + bx + '" y1="' + m.t + '" y2="' + (m.t + ih + 38) + '"/>' +
+        '<text class="ax" x="' + (bx + 6) + '" y="' + (m.t + ih + 38) + '">demain</text>';
+      if (x.i > 3) s += '<text class="ax" x="' + (bx - 6) + '" y="' + (m.t + ih + 38) + '" text-anchor="end">aujourd’hui</text>';
+    }
+  });
+  const yc = f(y(F.cap));
+  s += '<line class="cap" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + yc + '" y2="' + yc + '"/>';
+  const capTxt = W < 520 ? 'Capacité : ' + plural(state.docs, 'médecin') : 'Capacité : ' + plural(state.docs, 'médecin') + ' (' + dec(F.cap) + ' patients par heure)';
+  // l'étiquette de capacité se place au-dessus du creux le plus bas, là où elle ne chevauche aucune barre
+  const capW = capTxt.length * 7.3 + 12, span = Math.min(24, Math.ceil(capW / band));
+  let i0 = 24 - span, low = Infinity;
+  for (let i = 0; i + span <= 24; i++) {
+    const hi = Math.max(...F.hrs.slice(i, i + span).map(x => x.v * 1.15));
+    if (hi <= low) { low = hi; i0 = i; }
+  }
+  const capX = Math.max(m.l + capW / 2, Math.min(W - m.r - capW / 2, m.l + band * (i0 + span / 2)));
+  s += '<text class="lbl" x="' + f(capX) + '" y="' + (yc - 7) + '" text-anchor="middle">' + fr(capTxt) + '</text>';
+  const p = F.peak, pcx = m.l + band * (p.i + 0.5);
+  const anchor = p.i < 2 ? 'start' : p.i > 21 ? 'end' : 'middle';
+  const px = anchor === 'start' ? pcx - bw / 2 : anchor === 'end' ? pcx + bw / 2 : pcx;
+  s += '<text class="lbl" x="' + f(px) + '" y="' + f(y(p.v * 1.15) - 7) + '" text-anchor="' + anchor + '">' + fr('Pic ' + p.h + ' h') + '</text>';
+  svg.innerHTML = s;
+  geo = { m, band, y, W };
+}
+function chartHover(ev) {
+  const tip = $('#tip');
+  if (!geo || !FC) return;
+  const rect = $('#chart').getBoundingClientRect();
+  const i = Math.floor((ev.clientX - rect.left - geo.m.l) / geo.band);
+  $$('#chartSvg .bar.hot').forEach(b => b.classList.remove('hot'));
+  if (i < 0 || i > 23) { tip.hidden = true; return; }
+  const x = FC.hrs[i];
+  const bar = $('#chartSvg .bar[data-i="' + i + '"]');
+  if (bar) bar.classList.add('hot');
+  tip.textContent = '';
+  tip.append(h('b', null, (x.next ? 'Demain ' : '') + x.h + ' h : ' + dec(x.v) + ' arrivées prévues'),
+    fr('entre ' + dec(x.v * 0.85) + ' et ' + dec(x.v * 1.15) + (x.over ? ' · capacité dépassée' : '')));
+  tip.hidden = false;
+  const half = tip.offsetWidth / 2;
+  const cx = geo.m.l + geo.band * (i + 0.5);
+  tip.style.left = Math.max(half, Math.min(geo.W - half, cx)) + 'px';
+  tip.style.top = Math.max(tip.offsetHeight + 2, geo.y(x.v * 1.15) - 8) + 'px';
+}
+
+/* ---------- circuit, son, vibration ---------- */
+const wires = $$('#circuit .wire'), stations = $$('#circuit .st');
+let timers = [], pending = null, shakeTimer = 0, ledTimer = 0;
+const PRIORITY = { update: 1, soon: 2, call: 3 };
+function flash(i) { const s = stations[i]; s.classList.remove('flash'); void s.offsetWidth; s.classList.add('flash'); }
+function runCircuit(done) {
+  timers.forEach(clearTimeout); timers = [];
+  wires.forEach(w => w.classList.remove('run'));
+  if (reduced.matches) { done(); return; }
+  void $('#circuit').offsetWidth;
+  flash(0);
+  wires.forEach((w, i) => {
+    timers.push(setTimeout(() => w.classList.add('run'), i * 650));
+    timers.push(setTimeout(() => flash(i + 1), i * 650 + 660));
+  });
+  timers.push(setTimeout(done, 2 * 650 + 720));
+}
+
+let actx = null, master = null;
+function audio() {
+  if (!actx) {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    actx = new C();
+    const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200;
+    master = actx.createGain(); master.gain.value = 0.85;
+    master.connect(lp); lp.connect(actx.destination);
+  }
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+const TONES = {
+  ok: [[1568, 0, 0.07]],
+  update: [[1320, 0, 0.09], [1320, 0.17, 0.09]],
+  soon: [[1760, 0, 0.11], [1760, 0.2, 0.11], [1760, 0.4, 0.11]],
+  call: [0, 0.85, 1.7].flatMap(o => [0, 0.14, 0.28, 0.42].map(d => [2093, o + d, 0.09]))
+};
+function beep(kind) {
+  if (!prefs.sound) return;
+  const a = audio();
+  if (!a) return;
+  const t0 = a.currentTime + 0.03;
+  TONES[kind].forEach(([freq, at, dur]) => {
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = 'square'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t0 + at);
+    g.gain.linearRampToValueAtTime(0.13, t0 + at + 0.008);
+    g.gain.setValueAtTime(0.13, t0 + at + dur - 0.015);
+    g.gain.linearRampToValueAtTime(0, t0 + at + dur);
+    o.connect(g); g.connect(master);
+    o.start(t0 + at); o.stop(t0 + at + dur + 0.03);
+  });
+}
+function shake(times) {
+  clearTimeout(shakeTimer);
+  el.pager.classList.remove('vib');
+  if (reduced.matches) return;
+  let n = 0;
+  (function go() {
+    el.pager.classList.remove('vib'); void el.pager.offsetWidth; el.pager.classList.add('vib');
+    if (++n < times) shakeTimer = setTimeout(go, 850);
+  })();
+}
+function buzz(kind) {
+  beep(kind);
+  shake(kind === 'call' ? 3 : 1);
+  if (kind === 'update') {
+    el.pager.classList.add('led-alert');
+    clearTimeout(ledTimer);
+    ledTimer = setTimeout(() => el.pager.classList.remove('led-alert'), 1400);
+  }
+  try {
+    if (navigator.vibrate) navigator.vibrate(kind === 'call' ? [150, 80, 150, 80, 150, 320, 150, 80, 150, 80, 150] : kind === 'soon' ? [120, 80, 120, 80, 120] : [90, 70, 90]);
+  } catch (e) {}
+}
+// Les navigateurs n'autorisent le son qu'après un geste de l'utilisateur.
+['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, () => { if (prefs.sound) audio(); }, { passive: true }));
+
+/* ---------- événements ---------- */
+function renderSystem() { renderStatus(); renderTable(); renderPick(); renderFactors(); renderForecast(); }
+function commit(o) {
+  state.calc = hhmm(state.t);
+  state.done = Math.min(state.done, state.list.reduce((s, p) => s + TRI[p.tri].m, 0));
+  fixSel();
+  if (o.msg != null) state.msg = o.msg;
+  renderSystem();
+  if (o.journal) setJournal(o.journal);
+  if (o.alert && PRIORITY[o.alert] > (PRIORITY[pending] || 0)) pending = o.alert;
+  runCircuit(() => { renderPager(); const a = pending; pending = null; if (a) buzz(a); });
+}
+function selectPager(id) {
+  if (!id || id === state.sel) return;
+  state.sel = id; state.msg = '';
+  renderTable(); renderPick(); renderPager(); renderFactors();
+}
+const snap = () => { const v = view(); return v.mode === 'wait' ? v.rank + '|' + v.e.text : v.mode; };
+const newPatient = (tri, s) => ({ id: 'B-' + state.seq, n: state.seq++, tri, since: s });
+
+function addPatient() {
+  if (waiting().length >= MAX_PATIENTS) { setJournal('La salle d’attente de la démo est pleine (' + MAX_PATIENTS + ' patients). Appelez un patient pour libérer une place.'); return; }
+  const before = snap(), hadSel = !!state.sel;
+  const p = newPatient(3 + rnd(3), 0);
+  state.list.push(p);
+  fixSel();
+  const rank = queue().filter(x => x.tri !== 1).findIndex(x => x.id === p.id) + 1;
+  const msg = !hadSel || state.sel === p.id ? 'Bienvenue. Gardez ce bipeur avec vous.'
+    : snap() !== before ? 'Un patient plus urgent est arrivé. Estimation à jour.' : 'Un patient est arrivé derrière vous. Rien ne change pour vous.';
+  commit({
+    msg,
+    journal: p.id + ' arrive. L’infirmier d’accueil le classe « ' + TRI[p.tri].l + ' » (tri ' + p.tri + ') et lui remet un bipeur : il prend le rang ' + rank + ' sur ' + waiting().length + '. Le serveur a refait ses calculs et prévenu les bipeurs par radio.'
+  });
+}
+function addVital() {
+  if (state.list.length - waiting().length >= MAX_VITAL) { setJournal('La salle de déchocage de la démo est pleine (' + MAX_VITAL + ' urgences vitales). Utilisez « Appeler le suivant » pour en prendre une en charge.'); return; }
+  state.list.push({ id: 'V-' + state.seq, n: state.seq++, tri: 1, since: 0 });
+  commit({
+    msg: 'Une urgence vitale est arrivée. Votre estimation a été mise à jour.',
+    alert: view().mode === 'wait' ? 'update' : null,
+    journal: 'Une urgence vitale arrive : elle part directement en salle de déchocage, sans file ni bipeur. Elle mobilise l’équipe, donc toutes les attentes s’allongent. Le serveur refait ses calculs et chaque bipeur est prévenu.'
+  });
+}
+function callNext() {
+  const Q = queue();
+  if (!Q.length) { setJournal('La file est vide : il n’y a personne à appeler. Ajoutez un patient pour continuer.'); return; }
+  const p = Q[0];
+  state.list = state.list.filter(x => x !== p);
+  state.done = Math.max(0, state.done - TRI[p.tri].m);
+  let journal, msg = '', alert = null;
+  if (p.tri === 1) {
+    journal = 'L’urgence vitale est prise en charge. L’équipe redevient disponible pour la file : les estimations raccourcissent.';
+    msg = 'L’urgence vitale est prise en charge. Estimation à jour.';
+  } else {
+    const box = BOXES[state.calls++ % BOXES.length];
+    const mine = p.id === state.sel;
+    state.called = { id: p.id, box };
+    if (mine) {
+      alert = 'call';
+      journal = p.id + ' est appelé au box ' + box + ' : son bipeur sonne, vibre et lui indique où se rendre. Les autres patients avancent d’un rang.';
+    } else {
+      journal = p.id + ' est appelé au box ' + box + ' et rend son bipeur. Tous les autres patients avancent d’un rang.';
+    }
+  }
+  fixSel();
+  const v = view();
+  if (alert !== 'call' && v.mode === 'wait') {
+    if (v.i === 0) alert = 'soon';
+    else if (p.tri !== 1) msg = 'La file avance. Vous êtes maintenant au rang ' + v.rank + '.';
+  }
+  commit({ journal, msg, alert });
+}
+function plusTen() {
+  state.t = (state.t + 10) % 1440;
+  state.list.forEach(p => { p.since += 10; });
+  state.done += 10 * state.docs / coef(state.t);
+  commit({
+    msg: 'Le temps passe. Estimation à jour.',
+    journal: 'Dix minutes passent. Pendant ce temps les médecins avancent dans leurs soins : le serveur raccourcit les estimations et les renvoie aux bipeurs.'
+  });
+}
+function toggleNet() {
+  state.net = !state.net;
+  commit({
+    journal: state.net
+      ? 'Internet est rétabli. Le compteur reste à 0 octet : le système n’envoie jamais rien vers l’extérieur.'
+      : 'Internet est coupé, et rien ne change : le logiciel, le serveur et l’émetteur radio sont reliés par le réseau interne de l’hôpital. Essayez d’ajouter un patient.'
+  });
+}
+function setDocs(n) {
+  if (n === state.docs) return;
+  const more = n > state.docs;
+  state.docs = n;
+  commit({
+    msg: 'Changement d’équipe médicale. Estimation à jour.',
+    journal: 'L’équipe passe à ' + plural(n, 'médecin') + '. Avec ' + (more ? 'plus' : 'moins') + ' de médecins, les attentes ' + (more ? 'raccourcissent' : 's’allongent') + '. La capacité utilisée dans la prévision des flux change aussi.'
+  });
+}
+function setPatients(n) {
+  let cur = waiting().length;
+  if (n === cur) return;
+  while (cur < n) { state.list.push(newPatient([2, 3, 3, 4, 4, 5, 5][rnd(7)], rnd(8) * 5)); cur++; }
+  while (cur > n) {
+    const c = waiting().filter(p => p.id !== state.sel).sort((a, b) => a.since - b.since || b.n - a.n)[0] || state.list.find(p => p.id === state.sel);
+    if (!c) break;
+    state.list = state.list.filter(x => x !== c); cur--;
+  }
+  commit({
+    msg: 'La file a changé. Estimation à jour.',
+    journal: n === 0 ? 'La salle d’attente est vide : plus aucun bipeur n’est actif.'
+      : 'La salle d’attente compte maintenant ' + plural(n, 'patient') + '. Le serveur a refait tous ses calculs et mis à jour chaque bipeur.'
+  });
+}
+function reset() {
+  timers.forEach(clearTimeout); timers = []; pending = null;
+  wires.forEach(w => w.classList.remove('run'));
+  state = initial();
+  fc.day = 'lun'; fc.wx = 'normale'; fc.flu = false;
+  renderSystem(); renderPager(); setJournal(JOURNAL_0);
+}
+function setFc(patch) { Object.assign(fc, patch); renderForecast(); }
+
+/* ---------- démo guidée ---------- */
+let demo = null;
+const bar = $('#demoBar');
+function stopDemo() { if (demo) { clearTimeout(demo.timer); demo.cancel(); } }
+async function runDemo() {
+  if (demo) { stopDemo(); return; }
+  const d = demo = { timer: 0, cancel() {} };
+  const wait = ms => new Promise((res, rej) => { d.timer = setTimeout(res, ms); d.cancel = () => rej(new Error('stop')); });
+  const say = (n, txt) => { setText($('#demoN'), 'Étape ' + n + ' sur 5'); setText($('#demoT'), txt); };
+  const go = id => $(id).scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
+  document.body.classList.add('demo-on');
+  bar.hidden = false;
+  $('#bDemo').firstChild.nodeValue = 'Arrêter la démo ';
+  $('#demoStop').textContent = 'Arrêter';
+  try {
+    reset(); go('.sim');
+    say(1, 'Il est 10:42, sept patients attendent. Regardez le bipeur du patient B-14 : il sait qu’il est 4e et qu’il lui reste environ 25 à 40 min.');
+    await wait(6500);
+    say(2, 'Une urgence vitale arrive. Elle passe devant tout le monde. Suivez le point rouge : logiciel, serveur IA, émetteur radio, puis le bipeur, qui sonne.');
+    addVital();
+    await wait(7000);
+    go('#flux');
+    say(3, 'Côté direction : la même IA prévoit les arrivées des 24 prochaines heures. On lui annonce une épidémie de grippe…');
+    await wait(3200);
+    setFc({ flu: true });
+    await wait(3200);
+    say(3, '… puis du verglas. Les heures en rouge dépassent la capacité de l’équipe : le titre indique combien de médecins ajouter.');
+    setFc({ wx: 'verglas' });
+    await wait(6000);
+    go('.sim');
+    await wait(900);
+    say(4, 'On coupe Internet. Rien ne change : tout est calculé dans l’hôpital, et le compteur de données sorties reste à 0 octet.');
+    toggleNet();
+    await wait(6500);
+    say(5, 'Les médecins appellent les patients un par un. Regardez le rang de B-14 diminuer sur son bipeur.');
+    for (let guard = 0; guard < 10 && view().mode !== 'called'; guard++) {
+      callNext();
+      if (view().mode === 'called') break;
+      await wait(3600);
+    }
+    say(5, 'C’est le tour de B-14 : son bipeur sonne, vibre et lui indique le box où se rendre.');
+    await wait(7000);
+    say(5, 'Fin de la démo. À vous de jouer : tous les boutons et curseurs sont actifs.');
+    $('#demoStop').textContent = 'Fermer';
+    await wait(15000);
+  } catch (e) {
+    if (e.message !== 'stop') throw e;
+  } finally {
+    demo = null;
+    bar.hidden = true;
+    document.body.classList.remove('demo-on');
+    $('#bDemo').firstChild.nodeValue = 'Lancer la démo guidée ';
+  }
+}
+
+/* ---------- QR code (mode octet, correction M, versions 1 à 10) ---------- */
+function qrMatrix(text) {
+  const data = Array.from(new TextEncoder().encode(text));
+  const VER = [null, [10, [1, 16]], [16, [1, 28]], [26, [1, 44]], [18, [2, 32]], [24, [2, 43]], [16, [4, 27]], [18, [4, 31]], [22, [2, 38], [2, 39]], [22, [3, 36], [2, 37]], [26, [4, 43], [1, 44]]];
+  const ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+  let v = 0, ecLen = 0, groups = null, cap = 0;
+  for (let i = 1; i <= 10 && !v; i++) {
+    const c = VER[i].slice(1).reduce((s, g) => s + g[0] * g[1], 0);
+    if (4 + (i < 10 ? 8 : 16) + data.length * 8 <= c * 8) { v = i; ecLen = VER[i][0]; groups = VER[i].slice(1); cap = c; }
+  }
+  if (!v) return null;
+  const bits = [];
+  const push = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+  push(4, 4); push(data.length, v < 10 ? 8 : 16); data.forEach(b => push(b, 8));
+  for (let i = 0; i < 4 && bits.length < cap * 8; i++) bits.push(0);
+  while (bits.length % 8) bits.push(0);
+  const cw = [];
+  for (let i = 0; i < bits.length; i += 8) cw.push(bits.slice(i, i + 8).reduce((a, b) => a << 1 | b, 0));
+  for (let k = 0; cw.length < cap; k++) cw.push(k % 2 ? 17 : 236);
+  // Reed-Solomon sur GF(256)
+  const EXP = [], LOG = [];
+  for (let i = 0, x = 1; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const mul = (a, b) => a && b ? EXP[LOG[a] + LOG[b]] : 0;
+  let gen = [1];
+  for (let i = 0; i < ecLen; i++) {
+    const nx = new Array(gen.length + 1).fill(0);
+    gen.forEach((c, j) => { nx[j] ^= c; nx[j + 1] ^= mul(c, EXP[i]); });
+    gen = nx;
+  }
+  const rs = block => {
+    const r = new Array(ecLen).fill(0);
+    block.forEach(b => { const f = b ^ r.shift(); r.push(0); if (f) for (let j = 0; j < ecLen; j++) r[j] ^= mul(gen[j + 1], f); });
+    return r;
+  };
+  const dB = [], eB = [];
+  let pos = 0;
+  groups.forEach(([cnt, len]) => { for (let i = 0; i < cnt; i++) { const b = cw.slice(pos, pos + len); pos += len; dB.push(b); eB.push(rs(b)); } });
+  const out = [];
+  for (let i = 0; i < Math.max(...dB.map(b => b.length)); i++) dB.forEach(b => { if (i < b.length) out.push(b[i]); });
+  for (let i = 0; i < ecLen; i++) eB.forEach(b => out.push(b[i]));
+  // matrice
+  const n = 17 + 4 * v;
+  const M = Array.from({ length: n }, () => new Array(n).fill(0));
+  const F = Array.from({ length: n }, () => new Array(n).fill(false));
+  const set = (r, c, on) => { M[r][c] = on ? 1 : 0; F[r][c] = true; };
+  const finder = (r0, c0) => {
+    for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+      const r = r0 + dr, c = c0 + dc;
+      if (r < 0 || c < 0 || r >= n || c >= n) continue;
+      const inside = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+      set(r, c, inside && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)));
+    }
+  };
+  finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
+  const al = ALIGN[v];
+  al.forEach(r => al.forEach(c => {
+    if ((r === 6 && c === 6) || (r === 6 && c === n - 7) || (r === n - 7 && c === 6)) return;
+    for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) set(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+  }));
+  for (let i = 8; i < n - 8; i++) { if (!F[6][i]) set(6, i, i % 2 === 0); if (!F[i][6]) set(i, 6, i % 2 === 0); }
+  set(n - 8, 8, 1);
+  for (let i = 0; i < 9; i++) { if (!F[8][i]) set(8, i, 0); if (!F[i][8]) set(i, 8, 0); }
+  for (let i = 0; i < 8; i++) { if (!F[8][n - 1 - i]) set(8, n - 1 - i, 0); if (!F[n - 1 - i][8]) set(n - 1 - i, 8, 0); }
+  if (v >= 7) {
+    let rem = v;
+    for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >> 11) * 0x1f25);
+    const vb = v << 12 | rem;
+    for (let i = 0; i < 18; i++) { const a = n - 11 + i % 3, b = Math.floor(i / 3), on = (vb >> i) & 1; set(a, b, on); set(b, a, on); }
+  }
+  let bi = 0;
+  for (let right = n - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let vert = 0; vert < n; vert++) for (let j = 0; j < 2; j++) {
+      const c = right - j, r = ((right + 1) & 2) === 0 ? n - 1 - vert : vert;
+      if (F[r][c]) continue;
+      M[r][c] = bi < out.length * 8 ? (out[bi >> 3] >> (7 - (bi & 7))) & 1 : 0;
+      bi++;
+    }
+  }
+  const MASKS = [(r, c) => (r + c) % 2 === 0, (r, c) => r % 2 === 0, (r, c) => c % 3 === 0, (r, c) => (r + c) % 3 === 0,
+    (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0, (r, c) => (r * c) % 2 + (r * c) % 3 === 0,
+    (r, c) => ((r * c) % 2 + (r * c) % 3) % 2 === 0, (r, c) => ((r + c) % 2 + (r * c) % 3) % 2 === 0];
+  const build = k => {
+    const m = M.map((row, r) => row.map((x, c) => F[r][c] ? x : x ^ (MASKS[k](r, c) ? 1 : 0)));
+    let rem = k;
+    for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >> 9) * 0x537);
+    const fb = (k << 10 | rem) ^ 0x5412;
+    const bit = i => (fb >> i) & 1;
+    for (let i = 0; i <= 5; i++) m[i][8] = bit(i);
+    m[7][8] = bit(6); m[8][8] = bit(7); m[8][7] = bit(8);
+    for (let i = 9; i < 15; i++) m[8][14 - i] = bit(i);
+    for (let i = 0; i < 8; i++) m[8][n - 1 - i] = bit(i);
+    for (let i = 8; i < 15; i++) m[n - 15 + i][8] = bit(i);
+    return m;
+  };
+  const penalty = m => {
+    let p = 0, dark = 0;
+    for (let a = 0; a < n; a++) {
+      [m[a], m.map(row => row[a])].forEach(line => {
+        let run = 1;
+        for (let i = 1; i < n; i++) {
+          if (line[i] === line[i - 1]) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1;
+        }
+        const s = line.join('');
+        for (let i = 0; i + 11 <= n; i++) { const t = s.substr(i, 11); if (t === '10111010000' || t === '00001011101') p += 40; }
+      });
+    }
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      dark += m[r][c];
+      if (r < n - 1 && c < n - 1 && m[r][c] === m[r][c + 1] && m[r][c] === m[r + 1][c] && m[r][c] === m[r + 1][c + 1]) p += 3;
+    }
+    return p + Math.max(0, Math.ceil(Math.abs(dark * 20 - n * n * 10) / (n * n)) - 1) * 10;
+  };
+  let best = null, bestP = Infinity;
+  for (let k = 0; k < 8; k++) { const m = build(k), p = penalty(m); if (p < bestP) { bestP = p; best = m; } }
+  return best;
+}
+function renderQR() {
+  const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : PUBLIC_URL;
+  const m = qrMatrix(url);
+  if (!m) return;
+  const n = m.length;
+  let d = '';
+  m.forEach((row, r) => row.forEach((x, c) => { if (x) d += 'M' + c + ' ' + r + 'h1v1h-1z'; }));
+  $('#qrBox').innerHTML = '<svg viewBox="-3 -3 ' + (n + 6) + ' ' + (n + 6) + '" shape-rendering="crispEdges"><rect x="-3" y="-3" width="' + (n + 6) + '" height="' + (n + 6) + '" fill="#fff"/><path fill="#000" d="' + d + '"/></svg>';
+  $('#qrUrl').textContent = url.replace(/^https?:\/\//, '');
+}
+window.__bipQR = qrMatrix;
+
+/* ---------- thème ---------- */
+const root = document.documentElement, dark = window.matchMedia('(prefers-color-scheme: dark)');
+const isDark = () => (root.getAttribute('data-theme') || (dark.matches ? 'dark' : 'light')) === 'dark';
+const themeLabel = () => { $('#bTheme').textContent = isDark() ? 'Thème clair' : 'Thème sombre'; };
+
+/* ---------- branchements ---------- */
+function typo(node) {
+  const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  const list = [];
+  while (w.nextNode()) list.push(w.currentNode);
+  list.forEach(t => {
+    const p = t.parentNode.nodeName;
+    if (p === 'SCRIPT' || p === 'STYLE') return;
+    const s = fr(t.nodeValue);
+    if (s !== t.nodeValue) t.nodeValue = s;
+  });
+}
+function soundLabel() {
+  const k = $('#kSound');
+  k.textContent = prefs.sound ? 'Son activé' : 'Son coupé';
+  k.setAttribute('aria-pressed', String(prefs.sound));
+}
+
+typo(document.body);
+$('#triLegend').append(...Object.keys(TRI).map(t => h('li', null, triCell(+t))));
+$('#bNew').addEventListener('click', addPatient);
+$('#bVital').addEventListener('click', addVital);
+$('#bCall').addEventListener('click', callNext);
+$('#bTime').addEventListener('click', plusTen);
+$('#bNet').addEventListener('click', toggleNet);
+$('#bReset').addEventListener('click', () => { stopDemo(); reset(); });
+el.rPat.addEventListener('input', () => setPatients(+el.rPat.value));
+el.rDoc.addEventListener('input', () => setDocs(+el.rDoc.value));
+el.rDoc2.addEventListener('input', () => setDocs(+el.rDoc2.value));
+el.pick.addEventListener('change', () => selectPager(el.pick.value));
+$$('input[name=day]').forEach(r => r.addEventListener('change', () => setFc({ day: r.value })));
+$$('input[name=wx]').forEach(r => r.addEventListener('change', () => setFc({ wx: r.value })));
+$('#flu').addEventListener('change', ev => setFc({ flu: ev.target.checked }));
+$('#kSound').addEventListener('click', () => {
+  prefs.sound = !prefs.sound; store.set('bip-sound', prefs.sound ? 'on' : 'off');
+  soundLabel(); if (prefs.sound) beep('ok');
+});
+$('#kTest').addEventListener('click', () => buzz('call'));
+$('#bDemo').addEventListener('click', runDemo);
+$('#demoStop').addEventListener('click', stopDemo);
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') stopDemo(); });
+$('#bTheme').addEventListener('click', () => {
+  const next = isDark() ? 'light' : 'dark';
+  root.setAttribute('data-theme', next); store.set('bip-theme', next); themeLabel();
+});
+dark.addEventListener('change', themeLabel);
+$('#chart').addEventListener('pointermove', chartHover);
+$('#chart').addEventListener('pointerdown', chartHover);
+$('#chart').addEventListener('pointerleave', () => { $('#tip').hidden = true; $$('#chartSvg .bar.hot').forEach(b => b.classList.remove('hot')); });
+if ('ResizeObserver' in window) new ResizeObserver(drawChart).observe($('#chart'));
+else window.addEventListener('resize', drawChart);
+
+themeLabel(); soundLabel();
+renderSystem(); renderPager(); setJournal(JOURNAL_0); renderQR();
+})();
+</script>
+</body>
+</html>
