@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sérénia · Quel hôpital peut vous recevoir le plus tôt ?</title>
+<meta name="description" content="Démonstration de Sérénia : avant de partir aux urgences, voyez quel hôpital proche peut vous recevoir le plus tôt. Données fictives.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Sérénia · Démo interactive">
+<meta property="og:description" content="Avant de partir aux urgences : quel hôpital proche peut vous recevoir le plus tôt ? Démonstration, données fictives.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fff'/%3E%3C/svg%3E">
+<script>
+try{var t=localStorage.getItem('bip-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}
+</script>
+<style>
+/*__FONTS__*/
+</style>
+<style>
+:root{
+  --bg:#fff;--soft:#f6f5f2;--ink:#111;--muted:#5d5c58;--line:#e6e4df;--line-2:#cdcac4;
+  --alarm:#e8251a;--alarm-ink:#b42318;--alarm-soft:#fdeceb;--ok:#1b7f45;
+  --sel:#f1f0ec;--trip:#918f88;--wait:#2b2b2a;
+  --font:'Geist',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#131415;--soft:#1b1c1e;--ink:#ededeb;--muted:#a5a4a0;--line:#2b2c2e;--line-2:#454649;
+    --alarm-ink:#ff7a6e;--alarm-soft:rgba(232,37,26,.16);--ok:#4cc27e;
+    --sel:#232426;--trip:#6f7074;--wait:#dddcd9;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#131415;--soft:#1b1c1e;--ink:#ededeb;--muted:#a5a4a0;--line:#2b2c2e;--line-2:#454649;
+  --alarm-ink:#ff7a6e;--alarm-soft:rgba(232,37,26,.16);--ok:#4cc27e;
+  --sel:#232426;--trip:#6f7074;--wait:#dddcd9;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,p,ul,ol,dl,dt,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+h1:focus{outline:none}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding-left:28px;padding-right:28px}
+.lbl2{font-size:13px;line-height:1.35;color:var(--muted);font-weight:500}
+
+/* ---------- barre d'état ---------- */
+.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+.top__in{display:flex;align-items:center;gap:6px 24px;min-height:48px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:15px;margin-right:auto;min-height:44px}
+.brand i{width:14px;height:14px;border-radius:50%;background:var(--ink);position:relative;flex:none}
+.brand i::after{content:"";position:absolute;inset:4.5px;border-radius:50%;background:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:4px 22px}
+.chips li{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chips b{font-weight:600;color:var(--ink)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.dot.ping{animation:ping .9s ease-out}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(27,127,69,.55)}100%{box-shadow:0 0 0 9px rgba(27,127,69,0)}}
+.tbtn{min-height:32px;padding:0 10px;border:1px solid var(--line-2);border-radius:6px;background:transparent;font-size:13px;font-weight:500}
+.tbtn:hover{background:var(--soft)}
+
+/* ---------- écrans ---------- */
+main{flex:1 0 auto;padding-top:28px;padding-bottom:40px}
+.scr{animation:in .4s cubic-bezier(.16,1,.3,1)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.path{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);font-weight:500}
+.path li{display:flex;align-items:center;gap:14px}
+.path li + li::before{content:"";width:22px;height:1px;background:var(--line-2)}
+.path .is-on{color:var(--ink);font-weight:600}
+h1{font:600 clamp(25px,2.7vw,31px)/1.18 var(--font);letter-spacing:-.022em;text-wrap:balance;max-width:26em;margin-top:22px}
+.lead{margin-top:10px;max-width:66ch;color:var(--muted);font-size:16px;text-wrap:pretty}
+.lead b{color:var(--ink);font-weight:600}
+.note b{color:var(--ink);font-weight:600}
+.note{margin-top:18px;color:var(--muted);font-size:14px;max-width:86ch;text-wrap:pretty}
+.btn{min-height:40px;padding:0 16px;border:1px solid var(--line-2);border-radius:6px;background:var(--bg);font-weight:500;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink);white-space:nowrap;transition:background .15s,border-color .15s,transform .05s}
+.btn:hover{background:var(--soft);border-color:var(--ink)}
+.btn:active{transform:scale(.98)}
+.btn--ink{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn--ink:hover{background:var(--ink);opacity:.86}
+.linkbtn{background:none;border:0;padding:0 2px;min-height:40px;font-size:14px;font-weight:500;color:var(--muted);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px}
+.linkbtn:hover{color:var(--ink)}
+
+/* motif */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px}
+.tile{text-align:left;border:1px solid var(--line-2);border-radius:8px;background:var(--bg);padding:16px 18px 17px;min-height:88px;display:grid;gap:3px;align-content:start;transition:background .15s,border-color .15s,transform .05s}
+.tile:hover{border-color:var(--ink);background:var(--soft)}
+.tile:active{transform:scale(.99)}
+.tile b{font-weight:600;font-size:16px}
+.tile span{color:var(--muted);font-size:14px;line-height:1.4}
+
+/* questions */
+.ask{max-width:760px}
+.ask h1{min-height:2.36em}
+.yn{display:flex;gap:12px;margin-top:26px}
+.yn .btn{min-width:150px;min-height:54px;font-size:17px;font-weight:600}
+.ask .linkbtn{margin-top:18px}
+
+/* appelez le 15 */
+.samu{max-width:780px;margin-top:10px;border:1px solid var(--alarm);border-radius:12px;background:var(--alarm-soft);padding:32px 36px 28px}
+.samu__k{font-size:14px;font-weight:600;color:var(--alarm-ink)}
+.samu h1{font-size:clamp(46px,6.4vw,74px);line-height:1.02;letter-spacing:-.035em;color:var(--alarm-ink);margin-top:10px}
+.samu__p{margin-top:18px;font-size:17px;max-width:58ch;text-wrap:pretty}
+.samu__s{margin-top:8px;color:var(--muted);max-width:62ch}
+.samu .linkbtn{margin-top:14px}
+
+/* hôpitaux */
+.res h1{max-width:none}
+.res .lead{max-width:none}
+.sum{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;margin-top:14px;padding:4px 16px;background:var(--soft);border-radius:8px;font-size:14.5px}
+.sum b{font-weight:600}
+.sum .linkbtn{margin-left:auto}
+.lh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 20px;margin-top:18px}
+.lh h2{font:600 16px/1.3 var(--font)}
+.lh p{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
+.hosp{display:grid;gap:8px;margin-top:8px}
+.h{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.45fr) minmax(0,1.3fr) auto;gap:10px 30px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:13px 20px 14px}
+.h--best{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.h h3{font:600 16px/1.3 var(--font);margin:0;display:flex;gap:9px;text-wrap:balance}
+.h__rank{color:var(--muted);font-variant-numeric:tabular-nums;font-weight:500}
+.h__dist{color:var(--muted);font-size:14px;margin-top:2px;padding-left:19px}
+.h__tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;padding-left:19px}
+.h__tags:empty{display:none}
+.tag{font-size:13px;font-weight:500;line-height:1.3;padding:2px 8px;border-radius:4px;border:1px solid var(--line-2);white-space:nowrap}
+.tag--best{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.stats dt{font-size:13px;line-height:1.3;color:var(--muted);margin-top:3px;text-wrap:balance}
+.stats dd{font:600 22px/1.1 var(--font);font-variant-numeric:tabular-nums}
+.stats dd span{display:inline-block;padding:1px 5px;margin-left:-5px;border-radius:4px}
+.stats dd span.tick{animation:tick 1.1s ease-out}
+@keyframes tick{0%,25%{background:var(--line-2)}100%{background:transparent}}
+.eta strong{display:block;font:600 22px/1.15 var(--font);letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin-top:1px}
+.bar{display:flex;gap:2px;height:8px;margin-top:9px}
+.bar i{display:block;height:100%;min-width:3px;transition:width .5s cubic-bezier(.16,1,.3,1)}
+.bar__t{background:var(--trip);border-radius:4px 1px 1px 4px}
+.bar__w{background:var(--wait);border-radius:1px 4px 4px 1px}
+.cap{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:6px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cap span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.cap span::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--trip)}
+.cap span + span::before{background:var(--wait)}
+
+/* en route */
+.tl{margin-top:24px;max-width:760px;border-top:1px solid var(--line)}
+.tl li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:2px 24px;padding:14px 0;border-bottom:1px solid var(--line)}
+.tl b{font-weight:600;font-variant-numeric:tabular-nums}
+.tl p{color:var(--muted);text-wrap:pretty}
+.tl p strong{display:block;color:var(--ink);font-weight:600}
+.warn{margin-top:18px;color:var(--alarm-ink);font-weight:500}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:22px}
+
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer .wrap{padding-top:14px;padding-bottom:16px}
+footer a{color:inherit;text-underline-offset:3px}
+footer a:hover{color:var(--ink)}
+
+@media (max-width:1020px){
+  .h{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 28px;align-items:start}
+  .h__go{align-self:end;justify-self:start}
+}
+@media (max-width:700px){
+  .wrap{padding-left:16px;padding-right:16px}
+  .top{position:static}
+  .tiles{grid-template-columns:minmax(0,1fr)}
+  .tile{min-height:0}
+  .h{grid-template-columns:minmax(0,1fr);padding:14px 16px 16px}
+  .yn .btn{flex:1 1 0;min-width:0}
+  .samu{padding:22px 20px}
+  .sum .linkbtn{margin-left:0}
+  .tl li{grid-template-columns:minmax(0,1fr)}
+  .path li + li::before{display:none}
+  .ask h1{min-height:0}
+}
+@media (pointer:coarse){
+  .btn,.tbtn,.linkbtn{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top__in">
+    <span class="brand"><i aria-hidden="true"></i>Sérénia</span>
+    <ul class="chips" aria-label="État de la démonstration">
+      <li>Démonstration · données fictives</li>
+      <li><span class="dot" id="liveDot"></span>Chiffres des hôpitaux&nbsp;: <b>en direct</b></li>
+      <li>Heure&nbsp;: <b id="clock">10:26</b></li>
+    </ul>
+    <button class="tbtn" id="bRestart" type="button" style="visibility:hidden">Recommencer</button>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<footer>
+  <div class="wrap">
+    <p>Prototype de démonstration&nbsp;: hôpitaux, chiffres et durées sont fictifs. Sérénia ne remplace pas un avis médical&nbsp;; en cas de doute, appelez le 15. Cette page ne collecte aucune donnée et n’envoie aucune requête vers l’extérieur. <a href="../index.html">Voir aussi le bipeur, à l’hôpital</a>.</p>
+  </div>
+</footer>
+
+<noscript><p style="padding:24px;text-align:center">Cette démo a besoin de JavaScript pour fonctionner.</p></noscript>
+
+<script>
+'use strict';
+/* =====================================================================
+   Sérénia — démonstration. Tout est fictif et calculé dans la page :
+   aucune requête, aucun enregistrement.
+   ===================================================================== */
+
+/* ---------- données ---------- */
+// Motifs. « base » : niveau de priorité probable (0 peu urgent, 1 intermédiaire, 2 élevé).
+// Questions 1 et 2 : signes graves (« oui » = appeler le 15). Question 3 : « oui » = un niveau de plus.
+const MOTIFS = [
+  { id: 'ventre', label: 'Douleur au ventre', eg: 'Mal au ventre, nausées, vomissements', base: 1, q: [
+    { t: 'La douleur est-elle arrivée d’un coup, et est-elle insupportable ?', flag: 'une douleur au ventre brutale et insupportable' },
+    { t: 'Avez-vous vomi du sang, ou fait un malaise ?', flag: 'des vomissements de sang ou un malaise' },
+    { t: 'Avez-vous de la fièvre ?', yes: 'avec fièvre', no: 'sans fièvre' }] },
+  { id: 'blessure', label: 'Blessure ou chute', eg: 'Coupure, entorse, coup, brûlure', base: 0, q: [
+    { t: 'Avez-vous un saignement que vous n’arrivez pas à arrêter ?', flag: 'un saignement qui ne s’arrête pas' },
+    { t: 'Avez-vous perdu connaissance après un choc à la tête ?', flag: 'une perte de connaissance après un choc à la tête' },
+    { t: 'Un bras ou une jambe est-il déformé, ou impossible à bouger ?', yes: 'avec un membre déformé ou bloqué', no: 'sans membre déformé' }] },
+  { id: 'fievre', label: 'Fièvre', eg: 'Fièvre, frissons, grande fatigue', base: 0, q: [
+    { t: 'Avez-vous la nuque raide, ou des taches violettes sur la peau ?', flag: 'une nuque raide ou des taches violettes sur la peau' },
+    { t: 'Avez-vous les idées confuses, ou du mal à rester éveillé ?', flag: 'une confusion ou une somnolence inhabituelle' },
+    { t: 'La fièvre dure-t-elle depuis plus de trois jours ?', yes: 'depuis plus de trois jours', no: 'depuis moins de trois jours' }] },
+  { id: 'souffle', label: 'Difficulté à respirer', eg: 'Essoufflement, crise d’asthme', base: 1, q: [
+    { t: 'Avez-vous du mal à parler ou à finir vos phrases ?', flag: 'une difficulté à parler ou à finir vos phrases' },
+    { t: 'Vos lèvres ou vos doigts sont-ils bleutés ?', flag: 'des lèvres ou des doigts bleutés' },
+    { t: 'La gêne dure-t-elle depuis plus d’une heure ?', yes: 'depuis plus d’une heure', no: 'depuis moins d’une heure' }] },
+  { id: 'poitrine', label: 'Douleur dans la poitrine', eg: 'Serrement, oppression, brûlure', samu: 'une douleur dans la poitrine' },
+  { id: 'malaise', label: 'Malaise ou vertiges', eg: 'Étourdissement, faiblesse soudaine', base: 1, q: [
+    { t: 'Votre visage est-il déformé, ou avez-vous du mal à parler ou à lever un bras ?', flag: 'un visage déformé, ou une difficulté à parler ou à lever un bras' },
+    { t: 'Avez-vous perdu connaissance ?', flag: 'une perte de connaissance' },
+    { t: 'Le malaise dure-t-il encore ?', yes: 'qui dure encore', no: 'qui est passé' }] }
+];
+
+// Hôpitaux fictifs. t : trajet en minutes ; w : patients en attente ; d : médecins présents ;
+// a : arrivées prévues dans l'heure par l'IA de l'hôpital.
+const HOSP = [
+  { id: 'til', name: 'Hôpital des Tilleuls', the: 'l’Hôpital des Tilleuls', km: 2.1, t: 6, w: 31, d: 3, a: 12 },
+  { id: 'val', name: 'Centre hospitalier du Vallon', the: 'le Centre hospitalier du Vallon', km: 6.4, t: 14, w: 10, d: 4, a: 5 },
+  { id: 'col', name: 'Hôpital de la Colline', the: 'l’Hôpital de la Colline', km: 11.8, t: 22, w: 14, d: 3, a: 7 }
+];
+// Petites variations « en direct », rejouées en boucle (chaque chiffre revient à sa valeur de départ).
+const LIVE = [['til', 'w', 1], ['val', 'a', 1], ['col', 'w', -1], ['til', 'a', -1], ['val', 'w', -1], ['col', 'a', 1],
+              ['til', 'w', -1], ['val', 'a', -1], ['col', 'w', 1], ['til', 'a', 1], ['val', 'w', 1], ['col', 'a', -1]];
+const LIVE_EVERY = 4;        // secondes entre deux mises à jour
+const CONSULT = 20;          // minutes de médecin par patient
+const SHARE = [0.9, 0.6, 0.35]; // part de la file qui passera avant, selon le niveau de priorité
+const T0 = 10 * 60 + 26;     // heure fictive d'ouverture de l'application : 10 h 26
+
+/* ---------- outils ---------- */
+const $ = s => document.querySelector(s);
+const NB = ' ';
+const fr = s => String(s)
+  .replace(/ ([:;?!»])/g, NB + '$1')
+  .replace(/« /g, '«' + NB)
+  .replace(/(\d) (h|min|km)(?![\wà-ÿ])/g, '$1' + NB + '$2')
+  .replace(/(\d h) (\d)/g, '$1' + NB + '$2');
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in attrs || {}) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  kids.flat().forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : fr(c)); });
+  return e;
+}
+const setText = (el, s) => { const v = fr(s); if (el.textContent !== v) el.textContent = v; };
+const pad = n => String(n).padStart(2, '0');
+const r5 = x => Math.round(x / 5) * 5;
+const dec = x => x.toFixed(1).replace('.', ',');
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const dur = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + pad(m % 60) : '');
+const range = (a, b) => b < 60 ? a + ' à ' + b + ' min' : dur(a) + ' à ' + dur(b);
+const hour = t => (Math.floor(t / 60) % 24) + ' h' + (t % 60 ? ' ' + pad(t % 60) : '');
+
+/* ---------- état ---------- */
+const started = Date.now();
+const nowMin = () => T0 + Math.floor((Date.now() - started) / 60000);
+const hosp = HOSP.map(x => Object.assign({}, x));
+let state;
+const reset = () => { state = { screen: 'motif', motif: null, qi: 0, ans: [], flag: '', chosen: null, trip: null }; };
+reset();
+let rows = null;   // lignes d'hôpitaux affichées (écran « hôpitaux »)
+
+const level = () => Math.min(2, state.motif.base + (state.ans[2] ? 1 : 0));
+
+/* ---------- calcul ---------- */
+// File devant le patient à son arrivée = patients en attente + arrivées prévues pendant le trajet
+// − patients pris en charge pendant le trajet ; seule une part passera avant lui, selon sa priorité.
+function estimate(hp, lvl) {
+  const queue = Math.max(0, hp.w + hp.a * hp.t / 60 - hp.d * hp.t / CONSULT);
+  const wait = queue * SHARE[lvl] * CONSULT / hp.d;
+  const mid = Math.max(5, r5(wait));
+  const spread = Math.max(5, r5(mid * 0.25));
+  const lo = Math.max(5, mid - spread), hi = mid + spread;
+  return { wait, lo, hi, total: hp.t + wait, tlo: r5(hp.t + lo), thi: Math.max(r5(hp.t + lo) + 5, r5(hp.t + hi)) };
+}
+const ranked = lvl => hosp.map(hp => ({ hp, e: estimate(hp, lvl) })).sort((a, b) => a.e.total - b.e.total);
+const nearest = () => hosp.reduce((a, b) => (b.t < a.t ? b : a));
+
+/* ---------- navigation ---------- */
+const app = $('#app');
+function show(first) {
+  rows = null;
+  const scr = { motif: scrMotif, ask: scrAsk, samu: scrSamu, hosp: scrHosp, route: scrRoute }[state.screen]();
+  app.replaceChildren(scr);
+  $('#bRestart').style.visibility = state.screen === 'motif' ? 'hidden' : '';
+  if (state.screen === 'hosp') refresh();
+  if (!first) {
+    window.scrollTo(0, 0);
+    const h1 = app.querySelector('h1');
+    if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
+  }
+}
+const go = screen => { state.screen = screen; show(); };
+const path = on => h('ol', { class: 'path', 'aria-label': 'Étapes' },
+  ['Votre motif', 'Trois questions', 'Les hôpitaux'].map((t, i) =>
+    h('li', { class: i === on ? 'is-on' : null, 'aria-current': i === on ? 'step' : null }, (i + 1) + '. ' + t)));
+
+/* ---------- 1. motif ---------- */
+function scrMotif() {
+  return h('section', { class: 'scr' },
+    path(0),
+    h('h1', null, 'Qu’est-ce qui vous amène aux urgences ?'),
+    h('p', { class: 'lead' }, 'Choisissez votre motif, puis répondez à trois questions. Sérénia vous indique quel hôpital proche peut vous recevoir le plus tôt.'),
+    h('div', { class: 'tiles' }, MOTIFS.map(m =>
+      h('button', { class: 'tile', type: 'button', 'data-motif': m.id, onclick: () => pickMotif(m) }, h('b', null, m.label), h('span', null, m.eg)))),
+    h('p', { class: 'note' }, 'Sans compte et sans nom : vos réponses restent sur cet appareil.'));
+}
+function pickMotif(m) {
+  state.motif = m; state.qi = 0; state.ans = [];
+  if (m.samu) { state.flag = m.samu; go('samu'); } else go('ask');
+}
+
+/* ---------- 2. questions ---------- */
+function scrAsk() {
+  const m = state.motif, q = m.q[state.qi];
+  return h('section', { class: 'scr ask' },
+    path(1),
+    h('h1', null, q.t),
+    h('p', { class: 'lead' }, m.label + ' · question ' + (state.qi + 1) + ' sur ' + m.q.length),
+    h('div', { class: 'yn' },
+      h('button', { class: 'btn', type: 'button', 'data-ans': 'oui', onclick: () => answer(true) }, 'Oui'),
+      h('button', { class: 'btn', type: 'button', 'data-ans': 'non', onclick: () => answer(false) }, 'Non')),
+    h('button', { class: 'linkbtn', type: 'button', onclick: back }, state.qi ? 'Question précédente' : 'Changer de motif'),
+    h('p', { class: 'note' }, 'Au moindre signe grave, Sérénia vous dira d’appeler le 15.'));
+}
+function answer(yes) {
+  const q = state.motif.q[state.qi];
+  state.ans[state.qi] = yes;
+  if (yes && q.flag) { state.flag = q.flag; return go('samu'); }
+  if (state.qi < state.motif.q.length - 1) { state.qi++; return go('ask'); }
+  go('hosp');
+}
+function back() {
+  if (state.qi) { state.qi--; go('ask'); } else go('motif');
+}
+
+/* ---------- appelez le 15 ---------- */
+function scrSamu() {
+  const fromMotif = !!state.motif.samu;
+  return h('section', { class: 'scr' },
+    h('div', { class: 'samu', role: 'alert' },
+      h('p', { class: 'samu__k' }, 'Signe qui peut être grave'),
+      h('h1', null, 'Appelez le 15'),
+      h('p', { class: 'samu__p' }, 'Vous avez indiqué ' + state.flag + '. Ne prenez pas la route : le SAMU vous dira quoi faire et enverra des secours si nécessaire.'),
+      h('p', { class: 'samu__s' }, 'Le 112 fonctionne aussi. Si vous ne pouvez ni parler ni entendre : le 114, par SMS.'),
+      h('button', { class: 'linkbtn', type: 'button', onclick: () => go(fromMotif ? 'motif' : 'ask') },
+        fromMotif ? 'Je me suis trompé : changer de motif' : 'Je me suis trompé : modifier ma réponse')));
+}
+
+/* ---------- 3. hôpitaux ---------- */
+function stat(valueEl, label) { return h('div', null, h('dt', null, label), h('dd', null, valueEl)); }
+function hospRow(hp) {
+  const r = { hp };
+  r.rank = h('span', { class: 'h__rank' });
+  r.tags = h('p', { class: 'h__tags' });
+  r.w = h('span'); r.d = h('span'); r.a = h('span');
+  r.eta = h('strong');
+  r.s1 = h('i', { class: 'bar__t' }); r.s2 = h('i', { class: 'bar__w' });
+  r.c1 = h('span'); r.c2 = h('span');
+  r.go = h('button', { class: 'btn', type: 'button', 'aria-label': fr('J’y vais : ' + hp.name), onclick: () => choose(hp.id) }, 'J’y vais');
+  r.el = h('li', { class: 'h', 'data-id': hp.id },
+    h('div', { class: 'h__id' },
+      h('h3', null, r.rank, h('span', null, hp.name)),
+      h('p', { class: 'h__dist' }, 'À ' + hp.t + ' min en voiture · ' + dec(hp.km) + ' km'),
+      r.tags),
+    h('dl', { class: 'stats' }, stat(r.w, 'patients en attente'), stat(r.d, 'médecins présents'), stat(r.a, 'arrivées prévues d’ici 1 h')),
+    h('div', { class: 'eta' },
+      h('span', { class: 'lbl2' }, 'Prise en charge dans'), r.eta,
+      h('div', { class: 'bar', 'aria-hidden': 'true' }, r.s1, r.s2),
+      h('p', { class: 'cap' }, r.c1, r.c2)),
+    h('div', { class: 'h__go' }, r.go));
+  return r;
+}
+function scrHosp() {
+  const m = state.motif, q3 = m.q[2];
+  rows = {};
+  hosp.forEach(hp => { rows[hp.id] = hospRow(hp); });
+  rows.h1 = h('h1');
+  rows.lead = h('p', { class: 'lead' });
+  rows.list = h('ol', { class: 'hosp' });
+  return h('section', { class: 'scr res' },
+    path(2),
+    rows.h1, rows.lead,
+    h('p', { class: 'sum' },
+      h('span', null, 'Votre situation : ', h('b', null, m.label.toLowerCase() + ', ' + (state.ans[2] ? q3.yes : q3.no)), ' · aucun signe grave signalé'),
+      h('button', { class: 'linkbtn', type: 'button', onclick: () => { state.qi = 0; state.ans = []; go('motif'); } }, 'Modifier')),
+    h('div', { class: 'lh' },
+      h('h2', null, hosp.length + ' hôpitaux à moins de 25 min de chez vous'),
+      h('p', null, h('span', { class: 'dot' }), 'Chiffres envoyés par chaque hôpital, en direct')),
+    rows.list,
+    h('p', { class: 'note' }, h('b', null, 'Comment est-ce calculé ?'), ' Sérénia croise votre motif et vos réponses avec les trois chiffres que chaque hôpital envoie en direct : patients en attente, médecins présents, arrivées prévues par son IA. Les hôpitaux n’envoient que ces chiffres, jamais de données de patients. Ce sont des estimations : à votre arrivée, c’est l’infirmier qui évalue votre gravité.'));
+}
+// Met à jour l'écran « hôpitaux » sans le reconstruire (les chiffres bougent en direct).
+function refresh(changed) {
+  if (!rows) return;
+  const list = ranked(level()), best = list[0], near = nearest();
+  const max = Math.max.apply(null, list.map(x => x.e.total));
+  setText(rows.h1, cap(best.hp.the) + ' peut vous recevoir le plus tôt.');
+  const gain = Math.round((estimate(near, level()).total - best.e.total) / 10) * 10;
+  rows.lead.replaceChildren(
+    fr('Prise en charge estimée dans '), h('b', null, range(best.e.tlo, best.e.thi)), fr(', trajet compris'),
+    fr(best.hp === near ? '. C’est aussi l’hôpital le plus proche.'
+      : gain >= 10 ? ' : environ ' + dur(gain) + ' de moins qu’à l’hôpital le plus proche.' : '.'));
+  const order = list.map(x => x.hp.id).join();
+  if (rows.order !== order) { rows.order = order; rows.list.replaceChildren(...list.map(x => rows[x.hp.id].el)); }
+  list.forEach((x, i) => {
+    const r = rows[x.hp.id], hp = x.hp, e = x.e;
+    setText(r.rank, (i + 1) + '.');
+    r.el.classList.toggle('h--best', i === 0);
+    r.go.classList.toggle('btn--ink', i === 0);
+    const tags = (i === 0 ? 'best ' : '') + (hp === near ? 'near' : '');
+    if (r.tagKey !== tags) {
+      r.tagKey = tags;
+      r.tags.replaceChildren(...[
+        i === 0 && h('span', { class: 'tag tag--best' }, 'Vous reçoit le plus tôt'),
+        hp === near && h('span', { class: 'tag' }, 'Le plus proche')].filter(Boolean));
+    }
+    setText(r.w, hp.w); setText(r.d, hp.d); setText(r.a, hp.a);
+    setText(r.eta, range(e.tlo, e.thi));
+    r.s1.style.width = (hp.t / max * 100).toFixed(1) + '%';
+    r.s2.style.width = (e.wait / max * 100).toFixed(1) + '%';
+    setText(r.c1, 'trajet ' + hp.t + ' min');
+    setText(r.c2, 'attente ' + range(e.lo, e.hi));
+  });
+  if (changed) {
+    const el = rows[changed[0]][changed[1]];
+    el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick');
+  }
+}
+function choose(id) {
+  const hp = hosp.find(x => x.id === id), e = estimate(hp, level()), arr = nowMin() + hp.t;
+  state.chosen = hp;
+  state.trip = { arr, from: arr + e.lo, to: arr + e.hi };
+  go('route');
+}
+
+/* ---------- en route ---------- */
+function scrRoute() {
+  const hp = state.chosen, t = state.trip;
+  const step = (when, title, text) => h('li', null, h('b', null, when), h('p', null, h('strong', null, title), text));
+  return h('section', { class: 'scr' },
+    h('p', { class: 'lbl2' }, 'C’est parti'),
+    h('h1', null, 'En route vers ' + hp.the),
+    h('ol', { class: 'tl' },
+      step(hour(t.arr), 'Arrivée à l’hôpital', hp.t + ' min de trajet, ' + dec(hp.km) + ' km.'),
+      step('À l’accueil', 'L’infirmier évalue votre gravité', 'Puis il vous remet un bipeur, sans votre nom.'),
+      step(hour(t.from) + ' à ' + hour(t.to), 'Prise en charge estimée', 'Le bipeur affiche votre attente et la met à jour en direct.')),
+    h('p', { class: 'warn' }, 'Si votre état s’aggrave en route, arrêtez-vous et appelez le 15.'),
+    h('div', { class: 'cta' },
+      h('a', { class: 'btn btn--ink', href: '../index.html#sim', id: 'aNext' }, 'Suite : à l’hôpital, le bipeur'),
+      h('button', { class: 'linkbtn', type: 'button', onclick: () => go('hosp') }, 'Changer d’hôpital')));
+}
+
+/* ---------- direct ---------- */
+let sec = 0, liveStep = 0;
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+function tick() {
+  sec++;
+  const t = nowMin();
+  setText($('#clock'), pad(Math.floor(t / 60) % 24) + ':' + pad(t % 60));
+  if (sec % LIVE_EVERY) return;
+  const s = LIVE[liveStep++ % LIVE.length];
+  hosp.find(x => x.id === s[0])[s[1]] += s[2];
+  if (!reduced.matches) {
+    const dot = $('#liveDot');
+    dot.classList.remove('ping'); void dot.offsetWidth; dot.classList.add('ping');
+  }
+  if (state.screen === 'hosp') refresh([s[0], s[1]]);
+}
+setInterval(tick, 1000);
+
+$('#bRestart').addEventListener('click', () => { reset(); show(); });
+show(true);
+
+// Pour les tests automatiques.
+window.__serenia = { state: () => state, hosp, estimate, ranked, tick, MOTIFS, LIVE };
+</script>
+</body>
+</html>

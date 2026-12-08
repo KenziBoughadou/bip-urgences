@@ -4,6 +4,10 @@ Démonstration d'un projet étudiant d'innovation en santé : aux urgences, chaq
 
 **Démo en ligne : https://kenziboughadou.github.io/bip-urgences/**
 
+**Sérénia, avant de partir aux urgences : https://kenziboughadou.github.io/bip-urgences/serenia/**
+
+Sérénia est la seconde démo : le patient choisit son motif, répond à trois questions, et voit quel hôpital proche peut le recevoir le plus tôt (ou « Appelez le 15 » au moindre signe grave). Elle se termine par un lien vers le simulateur du bipeur.
+
 Tout est fictif et simulé dans le navigateur : il n'y a ni serveur, ni collecte de données, ni requête vers l'extérieur.
 
 ## Utiliser la démo
@@ -15,13 +19,13 @@ Tout est fictif et simulé dans le navigateur : il n'y a ni serveur, ni collecte
 
 ## Modifier la démo
 
-Le code lisible est dans `src/page.html` (HTML, CSS et JavaScript sans dépendance). `index.html` est généré :
+Le code lisible est dans `src/page.html` (le bipeur) et `src/serenia.html` (Sérénia) : HTML, CSS et JavaScript sans dépendance. `index.html` et `serenia/index.html` sont générés :
 
 ```
 python3 build.py
 ```
 
-Le script intègre les polices de `src/fonts/` dans la page. Ne pas modifier `index.html` à la main.
+Le script intègre les polices de `src/fonts/` dans les pages. Ne pas modifier les fichiers générés à la main.
 
 Si la démo change d'adresse, mettre à jour `PUBLIC_URL` dans `src/page.html` : c'est l'adresse encodée dans le QR code quand la page est ouverte hors ligne.
 
