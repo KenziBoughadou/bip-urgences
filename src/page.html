@@ -141,8 +141,8 @@ input[type=range]{accent-color:var(--ink);height:32px;width:100%;margin:0;cursor
 .queue__h h3{font-size:16px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .qt{margin-top:6px}
-.qt th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-2);white-space:nowrap;font-size:13px;font-weight:500;color:var(--muted)}
-.qt td{padding:9px 10px;border-bottom:1px solid var(--line);font-size:14.5px;vertical-align:middle}
+.qt th{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line-2);white-space:nowrap;font-size:13px;font-weight:500;color:var(--muted)}
+.qt td{padding:9px 8px;border-bottom:1px solid var(--line);font-size:14.5px;vertical-align:middle}
 .qt tbody tr{cursor:pointer}
 .qt tbody tr:hover{background:var(--soft)}
 .qt tr.is-sel{background:var(--sel);box-shadow:inset 2px 0 0 var(--ink)}
@@ -150,11 +150,13 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .qt tr.is-vital:hover{background:var(--alarm-soft)}
 .qt tr.is-empty{cursor:default;color:var(--muted)}
 .qt tr.is-empty:hover{background:none}
-.c-rank{font-weight:600;width:52px}
+.c-rank{font-weight:600;width:48px}
+.c-id{white-space:nowrap}
 .c-est{font-weight:600}
 .c-since{color:var(--muted)}
 .is-vital .c-since{color:inherit}
 .rowbtn{background:none;border:0;padding:0;font-weight:600;min-height:24px}
+.who{display:inline-block;margin-left:8px;padding:1px 7px;border:1px solid var(--line-2);border-radius:4px;background:var(--bg);font-size:13px;font-weight:500;white-space:nowrap}
 .tri{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .tri i{width:9px;height:9px;border-radius:50%;flex:none}
 .note{margin-top:10px;font-size:13.5px;color:var(--muted);text-wrap:pretty}
@@ -476,7 +478,7 @@ body.demo-on{padding-bottom:110px}
 
     <aside class="a-pager" aria-label="Bipeur du patient">
       <div class="pager__h">
-        <h3>Dans la main du patient</h3>
+        <h3 id="pagerFor">Dans la main du patient</h3>
       </div>
       <div class="pager" id="pager" data-led="wait">
         <div class="pager__top" aria-hidden="true"><span class="led"></span><span class="grille"></span></div>
@@ -622,6 +624,7 @@ const TRI = {
 const MAX_PATIENTS = 20, MAX_VITAL = 3, BEDS = 4, RATE = 1.9;
 const BOXES = [2, 5, 1, 3, 4, 6];
 const PROFILE = [1.6, 1.3, 1.1, 1, 0.9, 1, 1.4, 2.4, 3.9, 5.1, 5.6, 5.5, 4.9, 4.6, 4.5, 4.4, 4.6, 5, 5.4, 5.6, 5.2, 4.3, 3.2, 2.3];
+const STORY_NAME = 'Mme Martin';   // patiente suivie dans le discours : la première personne ajoutée
 const JOURNAL_0 = 'Rien pour l’instant. Appuyez sur « Une urgence vitale arrive » et suivez le point rouge jusqu’au bipeur.';
 
 /* ---------- outils ---------- */
@@ -663,6 +666,7 @@ function initial() {
     t: 10 * 60 + 42, docs: 3, net: true, seq: 18, sel: 'B-14', called: null, msg: '', calc: '10:42',
     done: 0,   // minutes de soins déjà réalisées depuis le dernier appel
     calls: 0,
+    story: false,   // Mme Martin est-elle déjà arrivée ?
     list: [['B-11', 2, 18], ['B-12', 3, 52], ['B-13', 3, 31], ['B-14', 4, 64], ['B-15', 4, 40], ['B-16', 5, 75], ['B-17', 5, 22]]
       .map(([id, tri, since], k) => ({ id, tri, since, n: 11 + k }))
   };
@@ -697,6 +701,10 @@ function view() {
   if (state.called && state.called.id === state.sel) return { mode: 'called', id: state.sel, box: state.called.box };
   return { mode: 'empty' };
 }
+const nameOf = id => {
+  const p = state.list.find(x => x.id === id);
+  return (p && p.name) || (state.called && state.called.id === id && state.called.name) || '';
+};
 function fixSel() {
   if (state.list.some(p => p.id === state.sel && p.tri !== 1)) return;
   if (state.called && state.called.id === state.sel) return;
@@ -743,14 +751,14 @@ function renderTable() {
     if (e.vital) {
       el.rows.append(h('tr', { class: 'is-vital' },
         h('td', { class: 'c-rank' }, '—'), h('td', { class: 'c-id' }, 'sans bipeur'), h('td', { class: 'c-tri' }, triCell(1)),
-        h('td', { class: 'c-step' }, 'Salle de déchocage'), h('td', { class: 'c-since' }, since(p.since)), h('td', { class: 'c-est' }, e.text)));
+        h('td', { class: 'c-step' }, 'Déchocage'), h('td', { class: 'c-since' }, since(p.since)), h('td', { class: 'c-est' }, e.text)));
       return;
     }
     rank++;
     const selected = p.id === state.sel;
     el.rows.append(h('tr', { class: selected ? 'is-sel' : null, onclick: () => selectPager(p.id) },
       h('td', { class: 'c-rank' }, String(rank)),
-      h('td', { class: 'c-id' }, h('button', { class: 'rowbtn', type: 'button', 'aria-pressed': String(selected), 'aria-label': 'Afficher le bipeur ' + p.id }, p.id)),
+      h('td', { class: 'c-id' }, h('button', { class: 'rowbtn', type: 'button', 'aria-pressed': String(selected), 'aria-label': 'Afficher le bipeur ' + p.id + (p.name ? ' (' + p.name + ')' : '') }, p.id), p.name ? h('span', { class: 'who' }, p.name) : null),
       h('td', { class: 'c-tri' }, triCell(p.tri)),
       h('td', { class: 'c-step' }, e.first ? 'Appel imminent' : 'Attente médecin'),
       h('td', { class: 'c-since' }, since(p.since)),
@@ -766,6 +774,8 @@ function renderPager() {
   const v = view();
   const L = el.lcd;
   L.textContent = '';
+  const who = nameOf(state.sel);
+  $('#pagerFor').textContent = who ? 'Dans la main de ' + who : 'Dans la main du patient';
   if (v.mode === 'wait') {
     const first = v.e.first;
     el.pager.dataset.led = first ? 'soon' : 'wait';
@@ -799,7 +809,7 @@ function renderFactors() {
   const c = coef(state.t), hr = Math.floor(state.t / 60) % 24;
   const e = v.mode === 'wait' ? v.e : null;
   const ahead = e ? e.ahead : 0, aheadMin = e ? e.aheadMin : 0;
-  setText(el.resFor, state.sel ? 'Pour le bipeur ' + state.sel : 'Aucun bipeur affiché');
+  setText(el.resFor, state.sel ? 'Pour le bipeur ' + state.sel + (nameOf(state.sel) ? ' (' + nameOf(state.sel) + ')' : '') : 'Aucun bipeur affiché');
   setText(el.resVal, v.mode === 'called' ? 'C’est à vous' : e ? e.text : '—');
   const cTxt = c > 1 ? 'heure de pointe' : c < 1 ? 'nuit calme' : 'heure normale';
   const rows = [
@@ -1052,7 +1062,9 @@ const newPatient = (tri, s) => ({ id: 'B-' + state.seq, n: state.seq++, tri, sin
 function addPatient() {
   if (waiting().length >= MAX_PATIENTS) { setJournal('La salle d’attente de la démo est pleine (' + MAX_PATIENTS + ' patients). Appuyez sur « Le médecin appelle le suivant » pour libérer une place.'); return; }
   const before = snap(), hadSel = !!state.sel;
-  const p = newPatient(3 + rnd(3), 0);
+  const story = !state.story;
+  const p = newPatient(story ? 2 : 3 + rnd(3), 0);
+  if (story) { p.name = STORY_NAME; state.story = true; }
   state.list.push(p);
   fixSel();
   const rank = queue().filter(x => x.tri !== 1).findIndex(x => x.id === p.id) + 1;
@@ -1060,7 +1072,9 @@ function addPatient() {
     : snap() !== before ? 'Un patient plus urgent est arrivé. Estimation à jour.' : 'Un patient est arrivé derrière vous. Rien ne change pour vous.';
   commit({
     msg,
-    journal: p.id + ' arrive : tri « ' + TRI[p.tri].l + ' », rang ' + rank + ' sur ' + waiting().length + '. Le serveur a recalculé toutes les attentes.'
+    journal: p.name
+      ? p.name + ' arrive et reçoit le bipeur ' + p.id + ', sans son nom : le système ne connaît que ce numéro. Tri « ' + TRI[p.tri].l + ' », rang ' + rank + ' sur ' + waiting().length + '.'
+      : p.id + ' arrive : tri « ' + TRI[p.tri].l + ' », rang ' + rank + ' sur ' + waiting().length + '. Le serveur a recalculé toutes les attentes.'
   });
 }
 function addVital() {
@@ -1085,12 +1099,13 @@ function callNext() {
   } else {
     const box = BOXES[state.calls++ % BOXES.length];
     const mine = p.id === state.sel;
-    state.called = { id: p.id, box };
+    state.called = { id: p.id, box, name: p.name };
+    const called = p.name ? p.name + ' (' + p.id + ') est appelée' : p.id + ' est appelé';
     if (mine) {
       alert = 'call';
-      journal = p.id + ' est appelé au box ' + box + ' : son bipeur sonne et vibre.';
+      journal = called + ' au box ' + box + ' : son bipeur sonne et vibre.';
     } else {
-      journal = p.id + ' est appelé au box ' + box + '. Les autres patients avancent d’un rang.';
+      journal = called + ' au box ' + box + '. Les autres patients avancent d’un rang.';
     }
   }
   fixSel();
