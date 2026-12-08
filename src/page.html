@@ -1073,7 +1073,7 @@ function addPatient() {
   commit({
     msg,
     journal: p.name
-      ? p.name + ' arrive et reçoit le bipeur ' + p.id + ', sans son nom : le système ne connaît que ce numéro. Tri « ' + TRI[p.tri].l + ' », rang ' + rank + ' sur ' + waiting().length + '.'
+      ? p.name + ' arrive. L’infirmier évalue la gravité (« ' + TRI[p.tri].l + ' »), puis lui remet le bipeur ' + p.id + ', sans son nom. Elle est au rang ' + rank + ' sur ' + waiting().length + '.'
       : p.id + ' arrive : tri « ' + TRI[p.tri].l + ' », rang ' + rank + ' sur ' + waiting().length + '. Le serveur a recalculé toutes les attentes.'
   });
 }
