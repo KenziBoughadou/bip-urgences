@@ -89,6 +89,8 @@ h1{font:600 clamp(25px,2.9vw,32px)/1.16 var(--font);letter-spacing:-.022em;text-
 .btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .link{color:var(--ink);font-weight:500;font-size:14.5px;text-underline-offset:4px;text-decoration-color:var(--line-2);min-height:40px;display:inline-flex;align-items:center}
 .link:hover{text-decoration-color:var(--ink)}
+.link--quiet{margin-left:auto;color:var(--muted);font-weight:400;font-size:14px}
+.link--quiet:hover{color:var(--ink)}
 .linkbtn{background:none;border:0;padding:0 2px;min-height:40px;font-size:14px;font-weight:500;color:var(--muted);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px}
 .linkbtn:hover{color:var(--ink)}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px;margin-top:30px;border-top:1px solid var(--line)}
@@ -327,6 +329,7 @@ body.demo-on{padding-bottom:110px}
   .wire.run .pk{animation-name:ty}
 }
 @media (max-width:640px){
+  .link--quiet{margin-left:0}
   .wrap{padding-left:16px;padding-right:16px}
   .sec{padding-top:48px}
   .band{margin-top:48px}
@@ -374,7 +377,7 @@ body.demo-on{padding-bottom:110px}
   <div class="wrap top__in">
     <a class="brand" href="#haut"><i aria-hidden="true"></i>Bip’Urgences</a>
     <ul class="chips" aria-live="polite" aria-label="État du système">
-      <li><span class="dot"></span>Données sorties de l’hôpital : <b>0 octet</b></li>
+      <li><span class="dot"></span>Données de patients sorties de l’hôpital : <b>0</b></li>
       <li><span class="dot" id="netDot"></span><b id="netTxt">Internet connecté</b></li>
       <li>Heure du service : <b id="clock">10:42</b></li>
     </ul>
@@ -386,10 +389,11 @@ body.demo-on{padding-bottom:110px}
 <section class="hero wrap">
   <p class="lbl2">Projet étudiant d’innovation en santé · démo interactive, données fictives</p>
   <h1>L’attente de chaque patient, prédite sur place et affichée dans sa main.</h1>
-  <p class="lead">Aux urgences, on attend sans savoir quand viendra son tour. Avec Bip’Urgences, chaque patient reçoit un bipeur qui affiche son rang et son attente estimée. Le calcul est fait par une IA installée dans l’hôpital : aucune donnée n’en sort.</p>
+  <p class="lead">Aux urgences, on attend sans savoir quand viendra son tour. Avec Bip’Urgences, chaque patient reçoit un bipeur qui affiche son rang et son attente estimée. Le calcul est fait par une IA installée dans l’hôpital : aucune donnée de patient n’en sort.</p>
   <div class="cta">
     <button class="btn btn--ink" id="bDemo" type="button">Lancer la démo guidée <small>1 min</small></button>
     <a class="link" href="#sim">Essayer moi-même</a>
+    <a class="link link--quiet" id="aSerenia" href="serenia/index.html">Avant l’hôpital : l’application Sérénia</a>
   </div>
   <ol class="steps">
     <li><b>1</b><h3>À l’accueil</h3><p>L’infirmier évalue la gravité du patient et lui remet un bipeur.</p></li>
@@ -550,7 +554,7 @@ body.demo-on{padding-bottom:110px}
   <ul class="cols">
     <li>
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5v-3a4 4 0 0 1 8 0v3"/></svg>
-      <h3>Des données qui ne sortent pas</h3>
+      <h3>Des données de patients qui ne sortent pas</h3>
       <p>Le bipeur ne connaît qu’un numéro anonyme, effacé quand le patient le rend. Tout est calculé et stocké dans l’hôpital, qui reste responsable du traitement.</p>
     </li>
     <li>
@@ -571,7 +575,7 @@ body.demo-on{padding-bottom:110px}
   <div class="faq">
     <details><summary>L’IA décide-t-elle qui passe en premier ?</summary><p>Non. L’ordre de passage vient uniquement du tri réalisé par l’infirmier d’accueil, comme aujourd’hui. L’IA ne fait qu’estimer combien de temps cela va prendre.</p></details>
     <details><summary>Pourquoi une fourchette et pas une heure précise ?</summary><p>Parce qu’une urgence vitale peut arriver à tout moment et passer devant. Annoncer « 25 à 40 min » est plus honnête qu’annoncer « 32 min », et le bipeur se met à jour dès que la situation change.</p></details>
-    <details><summary>Que deviennent les données des patients ?</summary><p>Le bipeur ne connaît qu’un numéro anonyme, par exemple B-14 : jamais un nom, jamais un diagnostic. Rien n’est envoyé sur Internet, et le numéro est effacé quand le patient rend son bipeur.</p></details>
+    <details><summary>Que deviennent les données des patients ?</summary><p>Le bipeur ne connaît qu’un numéro anonyme, par exemple B-14 : jamais un nom, jamais un diagnostic. Aucune donnée de patient n’est envoyée sur Internet, et le numéro est effacé quand le patient rend son bipeur. Seuls trois chiffres anonymes sortent de l’hôpital, pour l’application Sérénia : patients en attente, médecins présents, arrivées prévues.</p></details>
     <details><summary>Et si le système tombe en panne ?</summary><p>Le réseau est interne à l’hôpital : une coupure d’Internet ne change rien. Si le serveur ou un bipeur tombe en panne, l’équipe appelle les patients à la voix, comme aujourd’hui.</p></details>
     <details><summary>Que veulent dire « tri », « box » et « déchocage » ?</summary>
       <dl>
@@ -1130,7 +1134,7 @@ function toggleNet() {
   state.net = !state.net;
   commit({
     journal: state.net
-      ? 'Internet est rétabli. Toujours 0 octet envoyé vers l’extérieur.'
+      ? 'Internet est rétabli. Toujours aucune donnée de patient envoyée vers l’extérieur.'
       : 'Internet est coupé et rien ne change : tout passe par le réseau interne de l’hôpital.'
   });
 }
@@ -1198,7 +1202,7 @@ async function runDemo() {
     await wait(6000);
     go('.sim');
     await wait(900);
-    say(4, 'On coupe Internet. Rien ne change : tout est calculé dans l’hôpital, et le compteur de données sorties reste à 0 octet.');
+    say(4, 'On coupe Internet. Rien ne change : tout est calculé dans l’hôpital, et le compteur de données de patients sorties reste à 0.');
     toggleNet();
     await wait(6500);
     say(5, 'Les médecins appellent les patients un par un. Regardez le rang de B-14 diminuer sur son bipeur.');
