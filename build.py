@@ -13,10 +13,11 @@ ROOT = Path(__file__).parent
 FONTS = {
     "Geist": ("400 700", "Geist.woff2"),
     "Share Tech Mono": ("400", "ShareTechMono.woff2"),
+    "Outfit": ("400 700", "Outfit.woff2"),
 }
 PAGES = [
     ("src/page.html", "index.html", ["Geist", "Share Tech Mono"]),
-    ("src/serenia.html", "serenia/index.html", ["Geist"]),
+    ("src/serenia.html", "serenia/index.html", ["Outfit"]),
 ]
 
 

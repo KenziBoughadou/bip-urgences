@@ -8,174 +8,211 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f6f3ea">
 <meta property="og:title" content="Sérénia · Démo interactive">
 <meta property="og:description" content="Avant de partir aux urgences : quel hôpital proche peut vous recevoir le plus tôt ? Démonstration, données fictives.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fff'/%3E%3C/svg%3E">
-<script>
-try{var t=localStorage.getItem('bip-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}
-</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230c7f66'/%3E%3Cpath d='M9.500 19.500a6.500 6.500 0 0 1 13 0M6.500 23.500h19' fill='none' stroke='%23fff' stroke-width='2.600' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 /*__FONTS__*/
 </style>
 <style>
+/* Sérénia a sa propre identité, toujours claire : sable chaud, vert émeraude, police Outfit. */
 :root{
-  --bg:#fff;--soft:#f6f5f2;--ink:#111;--muted:#5d5c58;--line:#e6e4df;--line-2:#cdcac4;
-  --alarm:#e8251a;--alarm-ink:#b42318;--alarm-soft:#fdeceb;--ok:#1b7f45;
-  --sel:#f1f0ec;--trip:#918f88;--wait:#2b2b2a;
-  --font:'Geist',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#131415;--soft:#1b1c1e;--ink:#ededeb;--muted:#a5a4a0;--line:#2b2c2e;--line-2:#454649;
-    --alarm-ink:#ff7a6e;--alarm-soft:rgba(232,37,26,.16);--ok:#4cc27e;
-    --sel:#232426;--trip:#6f7074;--wait:#dddcd9;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#131415;--soft:#1b1c1e;--ink:#ededeb;--muted:#a5a4a0;--line:#2b2c2e;--line-2:#454649;
-  --alarm-ink:#ff7a6e;--alarm-soft:rgba(232,37,26,.16);--ok:#4cc27e;
-  --sel:#232426;--trip:#6f7074;--wait:#dddcd9;
+  --bg:#f6f3ea;--card:#fff;--ink:#17302a;--muted:#566860;--line:#e5dfd0;--line-2:#cfc7b5;
+  --brand:#0c7f66;--brand-ink:#0a6652;--brand-soft:#d5ece3;--brand-tint:#e9f4ee;
+  --alarm:#d92d20;--alarm-ink:#b42318;--alarm-soft:#fdeceb;
+  --trip:#c08a3e;--wait:#0c7f66;
+  --lift:0 16px 30px -20px rgba(12,80,64,.45);
+  --ease:cubic-bezier(.16,1,.3,1);
+  --font:'Outfit',system-ui,-apple-system,'Segoe UI','Helvetica Neue',Arial,sans-serif;
 }
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-h1,h2,p,ul,ol,dl,dt,dd{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color:var(--ink);font:400 16px/1.5 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(58vw 54vh at 100% 0%,rgba(12,127,102,.13),transparent 70%),
+  radial-gradient(46vw 50vh at 0% 100%,rgba(192,138,62,.12),transparent 70%)}
+h1,h2,h3,p,ul,ol,dl,dt,dd{margin:0;padding:0}
 ul,ol{list-style:none}
 button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+svg{display:block}
+:focus-visible{outline:2px solid var(--brand-ink);outline-offset:3px;border-radius:6px}
 h1:focus{outline:none}
 .wrap{width:100%;max-width:1120px;margin:0 auto;padding-left:28px;padding-right:28px}
-.lbl2{font-size:13px;line-height:1.35;color:var(--muted);font-weight:500}
+.lbl2{font-size:13.5px;line-height:1.35;color:var(--muted);font-weight:500}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 /* ---------- barre d'état ---------- */
-.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
-.top__in{display:flex;align-items:center;gap:6px 24px;min-height:48px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:15px;margin-right:auto;min-height:44px}
-.brand i{width:14px;height:14px;border-radius:50%;background:var(--ink);position:relative;flex:none}
-.brand i::after{content:"";position:absolute;inset:4.5px;border-radius:50%;background:var(--bg)}
-.chips{display:flex;flex-wrap:wrap;gap:4px 22px}
-.chips li{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.top{position:sticky;top:0;z-index:30;background:rgba(246,243,234,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top__in{display:flex;align-items:center;gap:6px 22px;min-height:56px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;letter-spacing:-.01em;margin-right:auto;min-height:44px}
+.brand svg{width:28px;height:28px}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px}
+.chips li{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .chips b{font-weight:600;color:var(--ink)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
-.dot.ping{animation:ping .9s ease-out}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(27,127,69,.55)}100%{box-shadow:0 0 0 9px rgba(27,127,69,0)}}
-.tbtn{min-height:32px;padding:0 10px;border:1px solid var(--line-2);border-radius:6px;background:transparent;font-size:13px;font-weight:500}
-.tbtn:hover{background:var(--soft)}
+.chips .pill{padding:3px 10px;border:1px solid var(--line-2);border-radius:6px;background:rgba(255,255,255,.6)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--brand);flex:none;position:relative}
+.dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--brand);animation:breathe 2.4s ease-out infinite}
+@keyframes breathe{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(2.7);opacity:0}}
+.tbtn{min-height:34px;padding:0 12px;border:1px solid var(--line-2);border-radius:8px;background:rgba(255,255,255,.6);font-size:13.5px;font-weight:500;transition:background .2s,border-color .2s}
+.tbtn:hover{background:#fff;border-color:var(--brand)}
 
 /* ---------- écrans ---------- */
-main{flex:1 0 auto;padding-top:28px;padding-bottom:40px}
-.scr{animation:in .4s cubic-bezier(.16,1,.3,1)}
-@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.path{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);font-weight:500}
-.path li{display:flex;align-items:center;gap:14px}
-.path li + li::before{content:"";width:22px;height:1px;background:var(--line-2)}
+main{flex:1 0 auto;padding-top:26px;padding-bottom:40px}
+.scr{animation:in .5s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.path{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13.5px;color:var(--muted);font-weight:500}
+.path li{display:flex;align-items:center;gap:8px}
+.path li + li::before{content:"";width:20px;height:1px;background:var(--line-2);margin-right:4px}
+.path i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--line-2);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.path .is-done i{background:var(--brand-soft);border-color:var(--brand-soft);color:var(--brand-ink)}
 .path .is-on{color:var(--ink);font-weight:600}
-h1{font:600 clamp(25px,2.7vw,31px)/1.18 var(--font);letter-spacing:-.022em;text-wrap:balance;max-width:26em;margin-top:22px}
-.lead{margin-top:10px;max-width:66ch;color:var(--muted);font-size:16px;text-wrap:pretty}
+.path .is-on i{background:var(--brand);border-color:var(--brand);color:#fff}
+h1{font:600 clamp(26px,2.7vw,31px)/1.15 var(--font);letter-spacing:-.022em;text-wrap:balance;max-width:26em;margin-top:22px}
+.lead{margin-top:12px;max-width:62ch;color:var(--muted);font-size:17px;text-wrap:pretty}
 .lead b{color:var(--ink);font-weight:600}
+.note{margin-top:18px;color:var(--muted);font-size:14.5px;max-width:92ch;text-wrap:pretty}
 .note b{color:var(--ink);font-weight:600}
-.note{margin-top:18px;color:var(--muted);font-size:14px;max-width:86ch;text-wrap:pretty}
-.btn{min-height:40px;padding:0 16px;border:1px solid var(--line-2);border-radius:6px;background:var(--bg);font-weight:500;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink);white-space:nowrap;transition:background .15s,border-color .15s,transform .05s}
-.btn:hover{background:var(--soft);border-color:var(--ink)}
+.btn{min-height:44px;padding:0 18px;border:1px solid var(--line-2);border-radius:10px;background:var(--card);font-weight:500;font-size:15.5px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink);white-space:nowrap;transition:background .2s,border-color .2s,transform .2s var(--ease),box-shadow .2s}
+.btn:hover{border-color:var(--brand);background:var(--brand-tint)}
 .btn:active{transform:scale(.98)}
-.btn--ink{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.btn--ink:hover{background:var(--ink);opacity:.86}
-.linkbtn{background:none;border:0;padding:0 2px;min-height:40px;font-size:14px;font-weight:500;color:var(--muted);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px}
-.linkbtn:hover{color:var(--ink)}
+.btn--ink{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn--ink:hover{background:var(--brand-ink);border-color:var(--brand-ink);box-shadow:var(--lift)}
+.linkbtn{background:none;border:0;padding:0 2px;min-height:40px;font-size:15px;font-weight:500;color:var(--muted);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px}
+.linkbtn:hover{color:var(--brand-ink);text-decoration-color:var(--brand)}
 
-/* motif */
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px}
-.tile{text-align:left;border:1px solid var(--line-2);border-radius:8px;background:var(--bg);padding:16px 18px 17px;min-height:88px;display:grid;gap:3px;align-content:start;transition:background .15s,border-color .15s,transform .05s}
-.tile:hover{border-color:var(--ink);background:var(--soft)}
-.tile:active{transform:scale(.99)}
-.tile b{font-weight:600;font-size:16px}
-.tile span{color:var(--muted);font-size:14px;line-height:1.4}
+/* accueil */
+.home{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px 56px;align-items:start;margin-top:22px}
+.home h1{margin-top:0;font-size:clamp(30px,3.3vw,40px);line-height:1.08;letter-spacing:-.03em;max-width:12em}
+.home h1 em{font-style:normal;color:var(--brand)}
+.map{margin-top:22px;border-radius:18px;background:var(--brand-tint);overflow:hidden}
+.map svg{width:100%;height:auto}
+.map text{font:500 13px var(--font);fill:var(--muted);text-anchor:middle}
+.map .rd{fill:none;stroke:#fff;stroke-linecap:round}
+.map .rt{fill:none;stroke:#93aaa0;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1 7}
+.map .rt--best{stroke:var(--brand);stroke-width:3;stroke-dasharray:7 7;animation:dash 1.1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-14}}
+.map .pin circle{fill:#fff;stroke:var(--line-2);stroke-width:1.5}
+.map .pin path{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.map .pin--best circle{fill:var(--brand);stroke:var(--brand)}
+.map .pin--best path{stroke:#fff}
+.map .pin--best .halo{fill:var(--brand);stroke:none;transform-box:fill-box;transform-origin:center;animation:breathe 2.4s ease-out infinite}
+.map .you{fill:var(--ink)}
+.map .you-halo{fill:rgba(23,48,42,.14)}
+.map .flag rect{fill:var(--brand)}
+.map .flag text{fill:#fff;font-weight:600}
+.ticks{display:grid;gap:7px;margin-top:18px;font-size:14.5px;color:var(--muted)}
+.ticks li{display:flex;align-items:center;gap:9px}
+.ticks .ic{width:18px;height:18px;color:var(--brand);stroke-width:2.2}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tile{text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:18px 18px 19px;display:grid;gap:3px;align-content:start;position:relative;animation:in .55s var(--ease) backwards;animation-delay:calc(var(--i)*55ms + 80ms);transition:border-color .2s,transform .3s var(--ease),box-shadow .3s}
+.tile:hover{border-color:var(--brand);transform:translateY(-3px);box-shadow:var(--lift)}
+.tile:active{transform:scale(.985)}
+.tile__ic{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--brand-tint);color:var(--brand-ink);margin-bottom:11px;transition:background .2s,color .2s}
+.tile:hover .tile__ic{background:var(--brand);color:#fff}
+.tile b{font-weight:600;font-size:17px;line-height:1.25;letter-spacing:-.01em}
+.tile span{color:var(--muted);font-size:14.5px;line-height:1.4}
+.tile__go{position:absolute;top:20px;right:18px;color:var(--brand);opacity:0;transform:translateX(-6px);transition:opacity .2s,transform .3s var(--ease)}
+.tile:hover .tile__go{opacity:1;transform:none}
 
 /* questions */
-.ask{max-width:760px}
-.ask h1{min-height:2.36em}
-.yn{display:flex;gap:12px;margin-top:26px}
-.yn .btn{min-width:150px;min-height:54px;font-size:17px;font-weight:600}
+.ask{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:24px 56px;align-items:start;margin-top:26px}
+.ask h1{margin-top:12px;font-size:clamp(27px,3vw,35px);min-height:2.3em;max-width:16em}
+.prog{display:flex;align-items:center;gap:12px}
+.prog__bar{display:flex;gap:5px}
+.prog__bar i{width:34px;height:5px;border-radius:3px;background:var(--line-2)}
+.prog__bar i.is-on{background:var(--brand)}
+.yn{display:flex;gap:14px;margin-top:22px}
+.yn .btn{min-width:168px;min-height:62px;font-size:19px;font-weight:600;border-radius:14px}
+.yn .btn:hover{transform:translateY(-2px);box-shadow:var(--lift)}
 .ask .linkbtn{margin-top:18px}
+.why{border-radius:16px;background:var(--brand-tint);padding:20px 22px 22px;font-size:15px;color:var(--muted)}
+.why h2{font:600 16px/1.3 var(--font);color:var(--ink);margin-bottom:6px}
+.why p + p{margin-top:10px;font-size:13.5px}
 
 /* appelez le 15 */
-.samu{max-width:780px;margin-top:10px;border:1px solid var(--alarm);border-radius:12px;background:var(--alarm-soft);padding:32px 36px 28px}
-.samu__k{font-size:14px;font-weight:600;color:var(--alarm-ink)}
-.samu h1{font-size:clamp(46px,6.4vw,74px);line-height:1.02;letter-spacing:-.035em;color:var(--alarm-ink);margin-top:10px}
-.samu__p{margin-top:18px;font-size:17px;max-width:58ch;text-wrap:pretty}
+.samu{max-width:800px;margin-top:10px;border:1px solid var(--alarm);border-radius:20px;background:var(--alarm-soft);padding:32px 38px 28px}
+.samu__k{font-size:15px;font-weight:600;color:var(--alarm-ink)}
+.samu h1{font-size:clamp(48px,6.6vw,78px);font-weight:700;line-height:1;letter-spacing:-.035em;color:var(--alarm-ink);margin-top:10px}
+.samu__p{margin-top:18px;font-size:18px;max-width:56ch;text-wrap:pretty}
 .samu__s{margin-top:8px;color:var(--muted);max-width:62ch}
 .samu .linkbtn{margin-top:14px}
+.samu .linkbtn:hover{color:var(--alarm-ink);text-decoration-color:var(--alarm)}
 
 /* hôpitaux */
 .res h1{max-width:none}
 .res .lead{max-width:none}
-.sum{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;margin-top:14px;padding:4px 16px;background:var(--soft);border-radius:8px;font-size:14.5px}
+.sum{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;margin-top:14px;padding:4px 16px;background:var(--brand-tint);border-radius:10px;font-size:15px}
 .sum b{font-weight:600}
-.sum .linkbtn{margin-left:auto}
+.sum .linkbtn{margin-left:auto;color:var(--brand-ink)}
 .lh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 20px;margin-top:18px}
-.lh h2{font:600 16px/1.3 var(--font)}
-.lh p{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
-.hosp{display:grid;gap:8px;margin-top:8px}
-.h{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.45fr) minmax(0,1.3fr) auto;gap:10px 30px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:13px 20px 14px}
-.h--best{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.h h3{font:600 16px/1.3 var(--font);margin:0;display:flex;gap:9px;text-wrap:balance}
+.lh h2{font:600 17px/1.3 var(--font)}
+.lh p{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted)}
+.hosp{display:grid;gap:9px;margin-top:9px}
+.h{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.45fr) minmax(0,1.3fr) auto;gap:10px 30px;align-items:center;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:12px 20px 13px}
+.h--best{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand),var(--lift)}
+.h h3{font:600 17px/1.3 var(--font);letter-spacing:-.01em;display:flex;gap:9px;text-wrap:balance}
 .h__rank{color:var(--muted);font-variant-numeric:tabular-nums;font-weight:500}
-.h__dist{color:var(--muted);font-size:14px;margin-top:2px;padding-left:19px}
-.h__tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;padding-left:19px}
+.h__dist{color:var(--muted);font-size:14.5px;margin-top:1px;padding-left:21px}
+.h__tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;padding-left:21px}
 .h__tags:empty{display:none}
-.tag{font-size:13px;font-weight:500;line-height:1.3;padding:2px 8px;border-radius:4px;border:1px solid var(--line-2);white-space:nowrap}
-.tag--best{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tag{font-size:13px;font-weight:500;line-height:1.3;padding:2px 9px;border-radius:6px;border:1px solid var(--line-2);white-space:nowrap}
+.tag--best{background:var(--brand);border-color:var(--brand);color:#fff}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
-.stats dt{font-size:13px;line-height:1.3;color:var(--muted);margin-top:3px;text-wrap:balance}
-.stats dd{font:600 22px/1.1 var(--font);font-variant-numeric:tabular-nums}
-.stats dd span{display:inline-block;padding:1px 5px;margin-left:-5px;border-radius:4px}
-.stats dd span.tick{animation:tick 1.1s ease-out}
-@keyframes tick{0%,25%{background:var(--line-2)}100%{background:transparent}}
-.eta strong{display:block;font:600 22px/1.15 var(--font);letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin-top:1px}
-.bar{display:flex;gap:2px;height:8px;margin-top:9px}
-.bar i{display:block;height:100%;min-width:3px;transition:width .5s cubic-bezier(.16,1,.3,1)}
+.stats dt{font-size:13.5px;line-height:1.3;color:var(--muted);margin-top:2px;text-wrap:balance}
+.stats dd{font:600 24px/1.1 var(--font);font-variant-numeric:tabular-nums}
+.stats dd span{display:inline-block;padding:1px 6px;margin-left:-6px;border-radius:6px}
+.stats dd span.tick{animation:tick 1.2s ease-out}
+@keyframes tick{0%,25%{background:var(--brand-soft)}100%{background:transparent}}
+.eta strong{display:block;font:600 24px/1.15 var(--font);letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+.bar{display:flex;gap:2px;height:8px;margin-top:8px}
+.bar i{display:block;height:100%;min-width:3px;transition:width .6s var(--ease)}
 .bar__t{background:var(--trip);border-radius:4px 1px 1px 4px}
 .bar__w{background:var(--wait);border-radius:1px 4px 4px 1px}
-.cap{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:6px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cap{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:5px;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .cap span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .cap span::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--trip)}
 .cap span + span::before{background:var(--wait)}
 
 /* en route */
-.tl{margin-top:24px;max-width:760px;border-top:1px solid var(--line)}
-.tl li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:2px 24px;padding:14px 0;border-bottom:1px solid var(--line)}
-.tl b{font-weight:600;font-variant-numeric:tabular-nums}
+.tl{margin-top:22px;max-width:760px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:4px 22px}
+.tl li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:2px 24px;padding:15px 0}
+.tl li + li{border-top:1px solid var(--line)}
+.tl b{font-weight:600;color:var(--brand-ink);font-variant-numeric:tabular-nums}
 .tl p{color:var(--muted);text-wrap:pretty}
 .tl p strong{display:block;color:var(--ink);font-weight:600}
 .warn{margin-top:18px;color:var(--alarm-ink);font-weight:500}
-.cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:22px}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:20px}
 
-footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
 footer .wrap{padding-top:14px;padding-bottom:16px}
 footer a{color:inherit;text-underline-offset:3px}
-footer a:hover{color:var(--ink)}
+footer a:hover{color:var(--brand-ink)}
 
 @media (max-width:1020px){
+  .home{grid-template-columns:minmax(0,1fr);gap:22px}
+  .home h1{max-width:none}
+  .map{display:none}
+  .ask{grid-template-columns:minmax(0,1fr)}
   .h{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 28px;align-items:start}
   .h__go{align-self:end;justify-self:start}
 }
 @media (max-width:700px){
   .wrap{padding-left:16px;padding-right:16px}
   .top{position:static}
-  .tiles{grid-template-columns:minmax(0,1fr)}
-  .tile{min-height:0}
+  .tiles{grid-template-columns:minmax(0,1fr);gap:10px}
+  .tile{grid-template-columns:auto minmax(0,1fr);column-gap:14px;padding:14px 16px}
+  .tile__ic{grid-row:1 / span 2;margin-bottom:0;align-self:center}
+  .tile__go{display:none}
   .h{grid-template-columns:minmax(0,1fr);padding:14px 16px 16px}
   .yn .btn{flex:1 1 0;min-width:0}
+  .ask h1{min-height:0}
   .samu{padding:22px 20px}
   .sum .linkbtn{margin-left:0}
   .tl li{grid-template-columns:minmax(0,1fr)}
   .path li + li::before{display:none}
-  .ask h1{min-height:0}
-}
-@media (pointer:coarse){
-  .btn,.tbtn,.linkbtn{min-height:44px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -185,9 +222,12 @@ footer a:hover{color:var(--ink)}
 <body>
 <header class="top">
   <div class="wrap top__in">
-    <span class="brand"><i aria-hidden="true"></i>Sérénia</span>
+    <span class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0c7f66"/><path d="M9.500 19.500a6.500 6.500 0 0 1 13 0M6.500 23.500h19" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/></svg>
+      Sérénia
+    </span>
     <ul class="chips" aria-label="État de la démonstration">
-      <li>Démonstration · données fictives</li>
+      <li><span class="pill">Démonstration · données fictives</span></li>
       <li><span class="dot" id="liveDot"></span>Chiffres des hôpitaux&nbsp;: <b>en direct</b></li>
       <li>Heure&nbsp;: <b id="clock">10:26</b></li>
     </ul>
@@ -199,7 +239,7 @@ footer a:hover{color:var(--ink)}
 
 <footer>
   <div class="wrap">
-    <p>Prototype de démonstration&nbsp;: hôpitaux, chiffres et durées sont fictifs. Sérénia ne remplace pas un avis médical&nbsp;; en cas de doute, appelez le 15. Cette page ne collecte aucune donnée et n’envoie aucune requête vers l’extérieur. <a href="../index.html">Voir aussi le bipeur, à l’hôpital</a>.</p>
+    <p>Prototype de démonstration&nbsp;: hôpitaux, chiffres et durées sont fictifs. Les questions sont adaptées de la grille de tri FRENCH (Société française de médecine d’urgence) et n’ont pas été validées par un soignant. Sérénia ne remplace pas un avis médical&nbsp;; en cas de doute, appelez le 15. Cette page ne collecte aucune donnée et n’envoie aucune requête vers l’extérieur. <a href="../index.html">Voir aussi le bipeur, à l’hôpital</a>.</p>
   </div>
 </footer>
 
@@ -213,31 +253,57 @@ footer a:hover{color:var(--ink)}
    ===================================================================== */
 
 /* ---------- données ---------- */
-// Motifs. « base » : niveau de priorité probable (0 peu urgent, 1 intermédiaire, 2 élevé).
-// Questions 1 et 2 : signes graves (« oui » = appeler le 15). Question 3 : « oui » = un niveau de plus.
+// Motifs et questions, adaptés de la grille de tri FRENCH (Société française de médecine
+// d'urgence, version de juin 2018) : on ne garde que les critères qu'un patient peut décrire seul.
+//   tri  : tri médian du motif dans la grille (3B, 4 ou 5).
+//   flag : critère de tri 1 ou 2 dans la grille ; « oui » = Sérénia dit d'appeler le 15.
+//   yes / no : critère qui déplace le tri (colonne 3B ou 5 de la grille).
 const MOTIFS = [
-  { id: 'ventre', label: 'Douleur au ventre', eg: 'Mal au ventre, nausées, vomissements', base: 1, q: [
-    { t: 'La douleur est-elle arrivée d’un coup, et est-elle insupportable ?', flag: 'une douleur au ventre brutale et insupportable' },
-    { t: 'Avez-vous vomi du sang, ou fait un malaise ?', flag: 'des vomissements de sang ou un malaise' },
-    { t: 'Avez-vous de la fièvre ?', yes: 'avec fièvre', no: 'sans fièvre' }] },
-  { id: 'blessure', label: 'Blessure ou chute', eg: 'Coupure, entorse, coup, brûlure', base: 0, q: [
-    { t: 'Avez-vous un saignement que vous n’arrivez pas à arrêter ?', flag: 'un saignement qui ne s’arrête pas' },
-    { t: 'Avez-vous perdu connaissance après un choc à la tête ?', flag: 'une perte de connaissance après un choc à la tête' },
-    { t: 'Un bras ou une jambe est-il déformé, ou impossible à bouger ?', yes: 'avec un membre déformé ou bloqué', no: 'sans membre déformé' }] },
-  { id: 'fievre', label: 'Fièvre', eg: 'Fièvre, frissons, grande fatigue', base: 0, q: [
-    { t: 'Avez-vous la nuque raide, ou des taches violettes sur la peau ?', flag: 'une nuque raide ou des taches violettes sur la peau' },
-    { t: 'Avez-vous les idées confuses, ou du mal à rester éveillé ?', flag: 'une confusion ou une somnolence inhabituelle' },
-    { t: 'La fièvre dure-t-elle depuis plus de trois jours ?', yes: 'depuis plus de trois jours', no: 'depuis moins de trois jours' }] },
-  { id: 'souffle', label: 'Difficulté à respirer', eg: 'Essoufflement, crise d’asthme', base: 1, q: [
-    { t: 'Avez-vous du mal à parler ou à finir vos phrases ?', flag: 'une difficulté à parler ou à finir vos phrases' },
-    { t: 'Vos lèvres ou vos doigts sont-ils bleutés ?', flag: 'des lèvres ou des doigts bleutés' },
-    { t: 'La gêne dure-t-elle depuis plus d’une heure ?', yes: 'depuis plus d’une heure', no: 'depuis moins d’une heure' }] },
-  { id: 'poitrine', label: 'Douleur dans la poitrine', eg: 'Serrement, oppression, brûlure', samu: 'une douleur dans la poitrine' },
-  { id: 'malaise', label: 'Malaise ou vertiges', eg: 'Étourdissement, faiblesse soudaine', base: 1, q: [
-    { t: 'Votre visage est-il déformé, ou avez-vous du mal à parler ou à lever un bras ?', flag: 'un visage déformé, ou une difficulté à parler ou à lever un bras' },
-    { t: 'Avez-vous perdu connaissance ?', flag: 'une perte de connaissance' },
-    { t: 'Le malaise dure-t-il encore ?', yes: 'qui dure encore', no: 'qui est passé' }] }
+  { id: 'ventre', label: 'Douleur au ventre', eg: 'Mal au ventre, nausées, vomissements', tri: '3B', q: [   // « Douleur abdominale »
+    { t: 'La douleur est-elle très forte, au point de ne plus tenir en place ?', flag: 'une douleur au ventre très forte' },            // tri 2 : douleur sévère et/ou mauvaise tolérance
+    { t: 'Avez-vous vomi du sang, ou perdu beaucoup de sang dans les selles ?', flag: 'du sang dans les vomissements ou dans les selles' }, // tri 2 : hématémèse ou rectorragie abondante
+    { t: 'La douleur est-elle en train de diminuer ?', yes: { tri: '5', say: 'qui diminue' }, no: { say: 'qui ne diminue pas' } }] },   // tri 5 : douleur régressive
+  { id: 'blessure', label: 'Blessure ou chute', eg: 'Coupure, entorse, coup à la tête', tri: '4', q: [     // « Plaie », « Traumatisme crânien », « Traumatisme distal de membre »
+    { t: 'Saignez-vous beaucoup, sans réussir à arrêter le saignement ?', flag: 'un saignement qui ne s’arrête pas' },                 // tri 2 : plaie délabrante, saignement actif
+    { t: 'Après un choc à la tête, avez-vous vomi plusieurs fois, convulsé, ou prenez-vous un anticoagulant ?', flag: 'un choc à la tête avec un signe de gravité' }, // tri 2 : convulsion, AOD/AVK, vomissements répétés
+    { t: 'Un bras ou une jambe est-il déformé, ou impossible à utiliser ?', yes: { tri: '3B', say: 'avec un membre déformé ou inutilisable' }, no: { say: 'sans membre déformé' } }] }, // tri 3B : impotence totale, déformation
+  { id: 'fievre', label: 'Fièvre', eg: 'Fièvre, frissons, grande fatigue', tri: '5', q: [                  // « Fièvre »
+    { t: 'Votre température atteint-elle 40 °C ou plus ?', flag: 'une fièvre à 40 °C ou plus' },                                       // tri 2 : T° ≥ 40 °C
+    { t: 'Avez-vous les idées confuses, un fort mal de tête, ou des taches violettes sur la peau ?', flag: 'une confusion, un fort mal de tête ou des taches violettes sur la peau' }, // tri 2 : confusion / céphalée / purpura
+    { t: 'Supportez-vous mal cette fièvre : grande faiblesse, impossible de boire ?', yes: { tri: '3B', say: 'mal supportée' }, no: { say: 'bien supportée' } }] }, // tri 3B : mauvaise tolérance
+  { id: 'souffle', label: 'Difficulté à respirer', eg: 'Essoufflement, crise d’asthme', tri: '3B', q: [    // « Dyspnée », « Hémoptysie »
+    { t: 'Avez-vous du mal à parler ou à finir vos phrases ?', flag: 'une difficulté à parler ou à finir vos phrases' },               // tri 2 : dyspnée à la parole
+    { t: 'Êtes-vous obligé de rester assis pour respirer, sans pouvoir vous allonger ?', flag: 'une respiration impossible en position allongée' }, // tri 2 : orthopnée
+    { t: 'Avez-vous craché du sang à plusieurs reprises ?', flag: 'des crachats de sang répétés' }] },                                 // tri 2 : hémoptysie répétée ou abondante
+  { id: 'poitrine', label: 'Douleur dans la poitrine', eg: 'Serrement, oppression, brûlure', samu: 'une douleur dans la poitrine' },   // « Douleur thoracique » : le tri dépend d'un électrocardiogramme
+  { id: 'malaise', label: 'Malaise ou vertiges', eg: 'Étourdissement, perte d’équilibre', tri: '3B', q: [  // « Malaise », « Vertiges », « Déficit moteur… / AVC »
+    { t: 'Avez-vous le visage déformé, un bras ou une jambe faible, ou du mal à parler ?', flag: 'un visage déformé, un membre faible ou une difficulté à parler' }, // tri 1 ou 2 : déficit moteur, sensitif ou du langage / AVC
+    { t: 'Avez-vous un mal de tête brutal et inhabituel ?', flag: 'un mal de tête brutal et inhabituel' },                             // tri 2 : céphalée brutale
+    { t: 'Ces troubles sont-ils anciens, sans changement récent ?', yes: { tri: '5', say: 'anciens et stables' }, no: { say: 'récents' } }] } // tri 5 : troubles anciens et stables
 ];
+
+// Pictogrammes des motifs (grille 24 × 24, trait de 1,8).
+const ICONS = {
+  ventre: '<path d="M10 3v3c0 1.500-1.200 2-2.400 2.800C5.800 10 5 11.800 5 14a5.500 5.500 0 0 0 5.500 5.500c3 0 4-1.700 4.800-3 .700-1.200 1.700-2 3.200-2H20"/><path d="M13 3v4c0 2.500 1.500 4 4 4h3"/>',
+  blessure: '<g transform="rotate(-45 12 12)"><rect x="2.500" y="8" width="19" height="8" rx="4"/><path d="M9 8v8M15 8v8"/></g><path d="M12 12h.010"/>',
+  fievre: '<path d="M10 13.500V5a2 2 0 0 1 4 0v8.500a4 4 0 1 1-4 0z"/><path d="M12 9.500V16"/><path d="M17 6h2.500M17 9.500h1.500"/>',
+  souffle: '<path d="M3 9h10.500a2.500 2.500 0 1 0-2.500-2.500"/><path d="M3 13h15a2.500 2.500 0 1 1-2.500 2.500"/><path d="M3 17h6.500a2 2 0 1 1-2 2"/>',
+  poitrine: '<path d="M12 20.500s-7.500-4.600-7.500-10.300A4.200 4.200 0 0 1 12 7.600a4.200 4.200 0 0 1 7.500 2.600c0 5.700-7.500 10.300-7.500 10.300z"/><path d="M7.800 12.800h2.400l1.100-2.200 1.700 3.800 1.100-1.600h2.100"/>',
+  malaise: '<path d="M12 12a1.500 1.500 0 0 1 3 0a3 3 0 0 1-6 0a4.500 4.500 0 0 1 9 0a6 6 0 0 1-12 0"/>',
+  go: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  ok: '<path d="M5 12.500l4.500 4.500L19 7.500"/>'
+};
+// Illustration de l'accueil : « vous », trois hôpitaux, et le trajet vers celui qui reçoit le plus tôt.
+const MAP = '<svg viewBox="0 0 440 196" aria-hidden="true">'
+  + '<path class="rd" stroke-width="12" d="M-10 128C70 112 150 150 236 124S372 76 450 96"/><path class="rd" stroke-width="9" d="M128 -10C140 50 96 112 150 206"/>'
+  + '<path class="rd" stroke-width="9" d="M318 -10C296 60 344 120 322 206"/><path class="rd" stroke-width="7" d="M-10 52C90 70 180 24 450 40"/>'
+  + '<path class="rt" d="M58 150C84 132 104 104 150 96"/><path class="rt" d="M58 150C150 190 290 186 378 150"/><path class="rt rt--best" d="M58 150C120 150 190 44 284 62"/>'
+  + '<circle class="you-halo" cx="58" cy="150" r="12"/><circle class="you" cx="58" cy="150" r="5.500"/><text x="58" y="182">Vous</text>'
+  + '<g class="pin" transform="translate(150 96)"><circle r="13"/><path d="M-4 -5v10M4 -5v10M-4 0h8"/></g><text x="150" y="130">6 min</text>'
+  + '<g class="pin" transform="translate(378 150)"><circle r="13"/><path d="M-4 -5v10M4 -5v10M-4 0h8"/></g><text x="378" y="184">22 min</text>'
+  + '<g class="pin pin--best" transform="translate(284 62)"><circle class="halo" r="13"/><circle r="13"/><path d="M-4 -5v10M4 -5v10M-4 0h8"/></g><text x="284" y="96">14 min</text>'
+  + '<g class="flag"><rect x="218" y="13" width="132" height="25" rx="7"/><text x="284" y="30">reçoit le plus tôt</text></g>'
+  + '</svg>';
 
 // Hôpitaux fictifs. t : trajet en minutes ; w : patients en attente ; d : médecins présents ;
 // a : arrivées prévues dans l'heure par l'IA de l'hôpital.
@@ -251,7 +317,7 @@ const LIVE = [['til', 'w', 1], ['val', 'a', 1], ['col', 'w', -1], ['til', 'a', -
               ['til', 'w', -1], ['val', 'a', -1], ['col', 'w', 1], ['til', 'a', 1], ['val', 'w', 1], ['col', 'a', -1]];
 const LIVE_EVERY = 4;        // secondes entre deux mises à jour
 const CONSULT = 20;          // minutes de médecin par patient
-const SHARE = [0.9, 0.6, 0.35]; // part de la file qui passera avant, selon le niveau de priorité
+const SHARE = { '3B': 0.35, '4': 0.6, '5': 0.9 };   // part de la file qui passera avant, selon le tri probable
 const T0 = 10 * 60 + 26;     // heure fictive d'ouverture de l'application : 10 h 26
 
 /* ---------- outils ---------- */
@@ -260,7 +326,7 @@ const NB = ' ';
 const fr = s => String(s)
   .replace(/ ([:;?!»])/g, NB + '$1')
   .replace(/« /g, '«' + NB)
-  .replace(/(\d) (h|min|km)(?![\wà-ÿ])/g, '$1' + NB + '$2')
+  .replace(/(\d) (h|min|km|°C)(?![\wà-ÿ])/g, '$1' + NB + '$2')
   .replace(/(\d h) (\d)/g, '$1' + NB + '$2');
 function h(tag, attrs, ...kids) {
   const e = document.createElement(tag);
@@ -273,6 +339,12 @@ function h(tag, attrs, ...kids) {
   }
   kids.flat().forEach(c => { if (c != null && c !== false) e.append(c.nodeType ? c : fr(c)); });
   return e;
+}
+function icon(name, cls) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ic' + (cls ? ' ' + cls : '')); s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = ICONS[name];
+  return s;
 }
 const setText = (el, s) => { const v = fr(s); if (el.textContent !== v) el.textContent = v; };
 const pad = n => String(n).padStart(2, '0');
@@ -292,20 +364,29 @@ const reset = () => { state = { screen: 'motif', motif: null, qi: 0, ans: [], fl
 reset();
 let rows = null;   // lignes d'hôpitaux affichées (écran « hôpitaux »)
 
-const level = () => Math.min(2, state.motif.base + (state.ans[2] ? 1 : 0));
+// Tri probable et résumé de la situation, d'après le motif et les réponses.
+function reading() {
+  let tri = state.motif.tri; const says = [];
+  state.motif.q.forEach((q, i) => {
+    const r = state.ans[i] ? q.yes : q.no;
+    if (r && r.tri) tri = r.tri;
+    if (r && r.say) says.push(r.say);
+  });
+  return { tri, text: state.motif.label.toLowerCase() + (says.length ? ', ' + says.join(', ') : '') };
+}
 
 /* ---------- calcul ---------- */
 // File devant le patient à son arrivée = patients en attente + arrivées prévues pendant le trajet
-// − patients pris en charge pendant le trajet ; seule une part passera avant lui, selon sa priorité.
-function estimate(hp, lvl) {
+// − patients pris en charge pendant le trajet ; seule une part passera avant lui, selon son tri probable.
+function estimate(hp, tri) {
   const queue = Math.max(0, hp.w + hp.a * hp.t / 60 - hp.d * hp.t / CONSULT);
-  const wait = queue * SHARE[lvl] * CONSULT / hp.d;
+  const wait = queue * SHARE[tri] * CONSULT / hp.d;
   const mid = Math.max(5, r5(wait));
   const spread = Math.max(5, r5(mid * 0.25));
   const lo = Math.max(5, mid - spread), hi = mid + spread;
   return { wait, lo, hi, total: hp.t + wait, tlo: r5(hp.t + lo), thi: Math.max(r5(hp.t + lo) + 5, r5(hp.t + hi)) };
 }
-const ranked = lvl => hosp.map(hp => ({ hp, e: estimate(hp, lvl) })).sort((a, b) => a.e.total - b.e.total);
+const ranked = tri => hosp.map(hp => ({ hp, e: estimate(hp, tri) })).sort((a, b) => a.e.total - b.e.total);
 const nearest = () => hosp.reduce((a, b) => (b.t < a.t ? b : a));
 
 /* ---------- navigation ---------- */
@@ -325,17 +406,26 @@ function show(first) {
 const go = screen => { state.screen = screen; show(); };
 const path = on => h('ol', { class: 'path', 'aria-label': 'Étapes' },
   ['Votre motif', 'Trois questions', 'Les hôpitaux'].map((t, i) =>
-    h('li', { class: i === on ? 'is-on' : null, 'aria-current': i === on ? 'step' : null }, (i + 1) + '. ' + t)));
+    h('li', { class: i === on ? 'is-on' : i < on ? 'is-done' : null, 'aria-current': i === on ? 'step' : null }, h('i', null, String(i + 1)), t)));
 
 /* ---------- 1. motif ---------- */
 function scrMotif() {
+  const map = h('div', { class: 'map' }); map.innerHTML = MAP;
+  const tick = t => h('li', null, icon('ok'), t);
   return h('section', { class: 'scr' },
     path(0),
-    h('h1', null, 'Qu’est-ce qui vous amène aux urgences ?'),
-    h('p', { class: 'lead' }, 'Choisissez votre motif, puis répondez à trois questions. Sérénia vous indique quel hôpital proche peut vous recevoir le plus tôt.'),
-    h('div', { class: 'tiles' }, MOTIFS.map(m =>
-      h('button', { class: 'tile', type: 'button', 'data-motif': m.id, onclick: () => pickMotif(m) }, h('b', null, m.label), h('span', null, m.eg)))),
-    h('p', { class: 'note' }, 'Sans compte et sans nom : vos réponses restent sur cet appareil.'));
+    h('div', { class: 'home' },
+      h('div', null,
+        h('h1', null, 'Qu’est-ce qui vous amène ', h('em', null, 'aux urgences'), ' ?'),
+        h('p', { class: 'lead' }, 'Choisissez votre motif, puis répondez à trois questions. Sérénia vous indique quel hôpital proche peut vous recevoir le plus tôt.'),
+        map,
+        h('ul', { class: 'ticks' },
+          tick('Sans compte et sans nom'),
+          tick('Les chiffres des hôpitaux, reçus en direct'),
+          tick('Au moindre signe grave : appelez le 15'))),
+      h('div', { class: 'tiles' }, MOTIFS.map((m, i) =>
+        h('button', { class: 'tile', type: 'button', style: '--i:' + i, 'data-motif': m.id, onclick: () => pickMotif(m) },
+          h('span', { class: 'tile__ic' }, icon(m.id)), h('b', null, m.label), h('span', null, m.eg), icon('go', 'tile__go'))))));
 }
 function pickMotif(m) {
   state.motif = m; state.qi = 0; state.ans = [];
@@ -345,15 +435,22 @@ function pickMotif(m) {
 /* ---------- 2. questions ---------- */
 function scrAsk() {
   const m = state.motif, q = m.q[state.qi];
-  return h('section', { class: 'scr ask' },
+  return h('section', { class: 'scr' },
     path(1),
-    h('h1', null, q.t),
-    h('p', { class: 'lead' }, m.label + ' · question ' + (state.qi + 1) + ' sur ' + m.q.length),
-    h('div', { class: 'yn' },
-      h('button', { class: 'btn', type: 'button', 'data-ans': 'oui', onclick: () => answer(true) }, 'Oui'),
-      h('button', { class: 'btn', type: 'button', 'data-ans': 'non', onclick: () => answer(false) }, 'Non')),
-    h('button', { class: 'linkbtn', type: 'button', onclick: back }, state.qi ? 'Question précédente' : 'Changer de motif'),
-    h('p', { class: 'note' }, 'Au moindre signe grave, Sérénia vous dira d’appeler le 15.'));
+    h('div', { class: 'ask' },
+      h('div', null,
+        h('div', { class: 'prog' },
+          h('span', { class: 'prog__bar', 'aria-hidden': 'true' }, m.q.map((_, i) => h('i', { class: i <= state.qi ? 'is-on' : null }))),
+          h('span', { class: 'lbl2', id: 'qn' }, m.label + ' · question ' + (state.qi + 1) + ' sur ' + m.q.length)),
+        h('h1', null, q.t),
+        h('div', { class: 'yn' },
+          h('button', { class: 'btn', type: 'button', 'data-ans': 'oui', onclick: () => answer(true) }, 'Oui'),
+          h('button', { class: 'btn', type: 'button', 'data-ans': 'non', onclick: () => answer(false) }, 'Non')),
+        h('button', { class: 'linkbtn', type: 'button', onclick: back }, state.qi ? 'Question précédente' : 'Changer de motif')),
+      h('aside', { class: 'why' },
+        h('h2', null, 'Pourquoi ces questions ?'),
+        h('p', null, 'Elles servent à repérer un signe grave. Au moindre signe grave, Sérénia vous dira d’appeler le 15.'),
+        h('p', null, 'Questions adaptées de la grille de tri FRENCH de la Société française de médecine d’urgence, celle des infirmiers d’accueil des urgences.'))));
 }
 function answer(yes) {
   const q = state.motif.q[state.qi];
@@ -404,8 +501,8 @@ function hospRow(hp) {
   return r;
 }
 function scrHosp() {
-  const m = state.motif, q3 = m.q[2];
-  rows = {};
+  const read = reading();
+  rows = { tri: read.tri };
   hosp.forEach(hp => { rows[hp.id] = hospRow(hp); });
   rows.h1 = h('h1');
   rows.lead = h('p', { class: 'lead' });
@@ -414,21 +511,21 @@ function scrHosp() {
     path(2),
     rows.h1, rows.lead,
     h('p', { class: 'sum' },
-      h('span', null, 'Votre situation : ', h('b', null, m.label.toLowerCase() + ', ' + (state.ans[2] ? q3.yes : q3.no)), ' · aucun signe grave signalé'),
+      h('span', null, 'Votre situation : ', h('b', null, read.text), ' · aucun signe grave signalé'),
       h('button', { class: 'linkbtn', type: 'button', onclick: () => { state.qi = 0; state.ans = []; go('motif'); } }, 'Modifier')),
     h('div', { class: 'lh' },
       h('h2', null, hosp.length + ' hôpitaux à moins de 25 min de chez vous'),
       h('p', null, h('span', { class: 'dot' }), 'Chiffres envoyés par chaque hôpital, en direct')),
     rows.list,
-    h('p', { class: 'note' }, h('b', null, 'Comment est-ce calculé ?'), ' Sérénia croise votre motif et vos réponses avec les trois chiffres que chaque hôpital envoie en direct : patients en attente, médecins présents, arrivées prévues par son IA. Les hôpitaux n’envoient que ces chiffres, jamais de données de patients. Ce sont des estimations : à votre arrivée, c’est l’infirmier qui évalue votre gravité.'));
+    h('p', { class: 'note' }, h('b', null, 'Comment est-ce calculé ?'), ' Sérénia croise votre motif et vos réponses avec les trois chiffres que chaque hôpital envoie en direct : patients en attente, médecins présents, arrivées prévues par son IA. Les hôpitaux n’envoient que ces chiffres, jamais de données de patients. Vos réponses sont lues avec la grille de tri FRENCH (priorité probable : tri ' + read.tri + ') ; à votre arrivée, c’est l’infirmier qui évalue votre gravité.'));
 }
 // Met à jour l'écran « hôpitaux » sans le reconstruire (les chiffres bougent en direct).
 function refresh(changed) {
   if (!rows) return;
-  const list = ranked(level()), best = list[0], near = nearest();
+  const list = ranked(rows.tri), best = list[0], near = nearest();
   const max = Math.max.apply(null, list.map(x => x.e.total));
   setText(rows.h1, cap(best.hp.the) + ' peut vous recevoir le plus tôt.');
-  const gain = Math.round((estimate(near, level()).total - best.e.total) / 10) * 10;
+  const gain = Math.round((estimate(near, rows.tri).total - best.e.total) / 10) * 10;
   rows.lead.replaceChildren(
     fr('Prise en charge estimée dans '), h('b', null, range(best.e.tlo, best.e.thi)), fr(', trajet compris'),
     fr(best.hp === near ? '. C’est aussi l’hôpital le plus proche.'
@@ -460,7 +557,7 @@ function refresh(changed) {
   }
 }
 function choose(id) {
-  const hp = hosp.find(x => x.id === id), e = estimate(hp, level()), arr = nowMin() + hp.t;
+  const hp = hosp.find(x => x.id === id), e = estimate(hp, reading().tri), arr = nowMin() + hp.t;
   state.chosen = hp;
   state.trip = { arr, from: arr + e.lo, to: arr + e.hi };
   go('route');
@@ -479,13 +576,12 @@ function scrRoute() {
       step(hour(t.from) + ' à ' + hour(t.to), 'Prise en charge estimée', 'Le bipeur affiche votre attente et la met à jour en direct.')),
     h('p', { class: 'warn' }, 'Si votre état s’aggrave en route, arrêtez-vous et appelez le 15.'),
     h('div', { class: 'cta' },
-      h('a', { class: 'btn btn--ink', href: '../index.html#sim', id: 'aNext' }, 'Suite : à l’hôpital, le bipeur'),
+      h('a', { class: 'btn btn--ink', href: '../index.html#sim', id: 'aNext' }, 'Suite : à l’hôpital, le bipeur', icon('go')),
       h('button', { class: 'linkbtn', type: 'button', onclick: () => go('hosp') }, 'Changer d’hôpital')));
 }
 
 /* ---------- direct ---------- */
 let sec = 0, liveStep = 0;
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 function tick() {
   sec++;
   const t = nowMin();
@@ -493,10 +589,6 @@ function tick() {
   if (sec % LIVE_EVERY) return;
   const s = LIVE[liveStep++ % LIVE.length];
   hosp.find(x => x.id === s[0])[s[1]] += s[2];
-  if (!reduced.matches) {
-    const dot = $('#liveDot');
-    dot.classList.remove('ping'); void dot.offsetWidth; dot.classList.add('ping');
-  }
   if (state.screen === 'hosp') refresh([s[0], s[1]]);
 }
 setInterval(tick, 1000);
@@ -505,7 +597,7 @@ $('#bRestart').addEventListener('click', () => { reset(); show(); });
 show(true);
 
 // Pour les tests automatiques.
-window.__serenia = { state: () => state, hosp, estimate, ranked, tick, MOTIFS, LIVE };
+window.__serenia = { state: () => state, hosp, estimate, ranked, reading, tick, MOTIFS, LIVE };
 </script>
 </body>
 </html>

@@ -8,6 +8,8 @@ Démonstration d'un projet étudiant d'innovation en santé : aux urgences, chaq
 
 Sérénia est la seconde démo : le patient choisit son motif, répond à trois questions, et voit quel hôpital proche peut le recevoir le plus tôt (ou « Appelez le 15 » au moindre signe grave). Elle se termine par un lien vers le simulateur du bipeur.
 
+Les questions de Sérénia sont adaptées de la grille de tri FRENCH de la Société française de médecine d'urgence (version de juin 2018) : un critère de tri 1 ou 2 déclenche « Appelez le 15 », les autres réponses donnent un tri probable (3B, 4 ou 5). Cette adaptation n'a pas été validée par un soignant.
+
 Tout est fictif et simulé dans le navigateur : il n'y a ni serveur, ni collecte de données, ni requête vers l'extérieur.
 
 ## Utiliser la démo
@@ -31,4 +33,4 @@ Si la démo change d'adresse, mettre à jour `PUBLIC_URL` dans `src/page.html` :
 
 ## Polices
 
-Geist et Share Tech Mono, sous licence SIL Open Font License 1.1.
+Geist, Share Tech Mono et Outfit (Sérénia), sous licence SIL Open Font License 1.1.
