@@ -31,7 +31,7 @@ python3 build.py
 
 Le script intègre les polices de `src/fonts/` et le logo de `src/img/` dans les pages. Ne pas modifier les fichiers générés à la main.
 
-Si la démo change d'adresse, mettre à jour `PUBLIC_URL` dans `src/page.html` : c'est l'adresse encodée dans le QR code quand la page est ouverte hors ligne.
+Si la démo change d'adresse, mettre à jour `PUBLIC_URL` dans `src/page.html` et dans `src/serenia.html` : c'est l'adresse encodée dans le QR code quand la page est ouverte hors ligne. Le générateur de QR code est dans `src/qr.js`.
 
 ## Polices
 

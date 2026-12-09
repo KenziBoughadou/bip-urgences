@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Assemble les pages : sources de src/ + polices de src/fonts/ et logo de src/img/ intégrés en base64.
+"""Assemble les pages : sources de src/ + polices de src/fonts/ et logo de src/img/ intégrés en base64,
+générateur de QR code de src/qr.js recopié dans chaque page.
 
 Usage : python3 build.py
   src/page.html     ->  index.html           (Sérénia, le bipeur à l'hôpital)
@@ -40,10 +41,11 @@ ICON = data_uri("logo-icon.png", "image/png")
 for src, dst, families in PAGES:
     page = (ROOT / src).read_text(encoding="utf-8")
     assert "/*__FONTS__*/" in page, f"repère des polices introuvable dans {src}"
-    for mark in ("/*__LOGO__*/", "__ICON__"):
+    for mark in ("/*__LOGO__*/", "__ICON__", "/*__QR__*/"):
         assert mark in page, f"repère {mark} introuvable dans {src}"
     out = page.replace("/*__FONTS__*/", "\n".join(font_face(f) for f in families))
     out = out.replace("/*__LOGO__*/", LOGO_CSS).replace("__ICON__", ICON)
+    out = out.replace("/*__QR__*/", (ROOT / "src" / "qr.js").read_text(encoding="utf-8"))
     target = ROOT / dst
     target.parent.mkdir(exist_ok=True)
     target.write_text(out, encoding="utf-8")

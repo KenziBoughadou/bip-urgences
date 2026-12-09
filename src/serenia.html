@@ -205,6 +205,15 @@ h1{font:600 clamp(26px,2.7vw,31px)/1.15 var(--font);letter-spacing:-.022em;text-
 .warn{margin-top:18px;color:var(--alarm-ink);font-weight:500}
 .cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:20px}
 
+/* QR code */
+.qr{border:0;border-radius:20px;padding:28px 32px 26px;width:min(400px,calc(100vw - 32px));background:var(--card);color:var(--ink);text-align:center;box-shadow:0 40px 90px -30px rgba(20,33,47,.55)}
+.qr::backdrop{background:rgba(20,33,47,.5)}
+.qr[open]{animation:in .35s var(--ease)}
+.qr h2{font:600 22px/1.2 var(--font);letter-spacing:-.015em}
+.qr p{margin-top:6px;color:var(--muted);font-size:15px}
+.qr svg{width:min(264px,68vw);height:auto;margin:18px auto 10px;border-radius:10px}
+.qr .qr__url{margin:0 0 18px;font-size:14px;color:var(--ink);font-weight:500;overflow-wrap:anywhere}
+
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
 footer .wrap{padding-top:14px;padding-bottom:16px}
 footer a{color:inherit;text-underline-offset:3px}
@@ -233,6 +242,7 @@ footer a:hover{color:var(--brand-ink)}
   .sum .linkbtn{margin-left:0}
   .tl li{grid-template-columns:minmax(0,1fr)}
   .path li + li::before{display:none}
+  #bQR{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -252,10 +262,19 @@ footer a:hover{color:var(--brand-ink)}
       <li>Heure&nbsp;: <b id="clock">10:26</b></li>
     </ul>
     <button class="tbtn" id="bRestart" type="button" style="visibility:hidden">Recommencer</button>
+    <button class="tbtn" id="bQR" type="button" aria-haspopup="dialog">QR code</button>
   </div>
 </header>
 
 <main class="wrap" id="app"></main>
+
+<dialog class="qr" id="qrDlg" aria-labelledby="qrTitle">
+  <h2 id="qrTitle">Sérénia sur votre téléphone</h2>
+  <p>Visez ce code avec l’appareil photo de votre téléphone.</p>
+  <div id="qrBox" role="img" aria-label="QR code vers l’application Sérénia"></div>
+  <p class="qr__url" id="qrUrl"></p>
+  <button class="btn" id="qrClose" type="button">Fermer</button>
+</dialog>
 
 <footer>
   <div class="wrap">
@@ -448,6 +467,7 @@ const LIVE_EVERY = 4;        // secondes entre deux mises à jour
 const CONSULT = 20;          // minutes de médecin par patient
 const SHARE = { '3A': 0.3, '3B': 0.35, '4': 0.6, '5': 0.9 };   // part de la file qui passera avant, selon le tri probable
 const T0 = 10 * 60 + 26;     // heure fictive d'ouverture de l'application : 10 h 26
+const PUBLIC_URL = 'https://kenziboughadou.github.io/bip-urgences/serenia/';   // adresse du QR code quand la page est ouverte hors ligne
 
 /* ---------- outils ---------- */
 const $ = s => document.querySelector(s);
@@ -789,10 +809,25 @@ function tick() {
 setInterval(tick, 1000);
 
 $('#bRestart').addEventListener('click', () => { reset(); show(); });
+
+/*__QR__*/
+// Le QR code mène à cette page : pratique pour l'ouvrir sur un téléphone pendant la démonstration.
+const dlg = $('#qrDlg');
+$('#bQR').addEventListener('click', () => {
+  const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : PUBLIC_URL;
+  const m = qrMatrix(url), n = m.length;
+  let d = '';
+  m.forEach((row, r) => row.forEach((x, c) => { if (x) d += 'M' + c + ' ' + r + 'h1v1h-1z'; }));
+  $('#qrBox').innerHTML = '<svg viewBox="-3 -3 ' + (n + 6) + ' ' + (n + 6) + '" shape-rendering="crispEdges"><rect x="-3" y="-3" width="' + (n + 6) + '" height="' + (n + 6) + '" fill="#fff"/><path fill="#000" d="' + d + '"/></svg>';
+  $('#qrUrl').textContent = url.replace(/^https?:\/\//, '');
+  dlg.showModal();
+});
+$('#qrClose').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });   // clic à côté de la fenêtre
 show(true);
 
 // Pour les tests automatiques.
-window.__serenia = { state: () => state, hosp, estimate, ranked, reading, recognise, tick, MOTIFS, GRID, GEN, LIVE };
+window.__serenia = { qr: qrMatrix, state: () => state, hosp, estimate, ranked, reading, recognise, tick, MOTIFS, GRID, GEN, LIVE };
 </script>
 </body>
 </html>

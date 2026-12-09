@@ -1375,6 +1375,7 @@ function qrMatrix(text) {
   for (let k = 0; k < 8; k++) { const m = build(k), p = penalty(m); if (p < bestP) { bestP = p; best = m; } }
   return best;
 }
+
 function renderQR() {
   const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : PUBLIC_URL;
   const m = qrMatrix(url);
