@@ -10,6 +10,8 @@ Sérénia est la seconde démo : le patient choisit son motif, répond à trois 
 
 Les questions de Sérénia sont adaptées de la grille de tri FRENCH de la Société française de médecine d'urgence (version de juin 2018) : un critère de tri 1 ou 2 déclenche « Appelez le 15 », les autres réponses donnent un tri probable (3B, 4 ou 5). Cette adaptation n'a pas été validée par un soignant.
 
+« Autre chose ? » permet de décrire son motif en une phrase. Sérénia y cherche des mots connus (liste `GRID` dans `src/serenia.html`, une soixantaine de motifs de la grille) : ce n'est pas une compréhension du langage, et le texte ne quitte pas le navigateur.
+
 Tout est fictif et simulé dans le navigateur : il n'y a ni serveur, ni collecte de données, ni requête vers l'extérieur.
 
 ## Utiliser la démo

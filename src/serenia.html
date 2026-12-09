@@ -59,7 +59,7 @@ h1:focus{outline:none}
 .tbtn:hover{background:#fff;border-color:var(--brand)}
 
 /* ---------- écrans ---------- */
-main{flex:1 0 auto;padding-top:26px;padding-bottom:40px}
+main{flex:1 0 auto;padding-top:22px;padding-bottom:20px}
 .scr{animation:in .5s var(--ease)}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .path{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13.5px;color:var(--muted);font-weight:500}
@@ -105,14 +105,17 @@ h1{font:600 clamp(26px,2.7vw,31px)/1.15 var(--font);letter-spacing:-.022em;text-
 .ticks{display:grid;gap:7px;margin-top:18px;font-size:14.5px;color:var(--muted)}
 .ticks li{display:flex;align-items:center;gap:9px}
 .ticks .ic{width:18px;height:18px;color:var(--brand);stroke-width:2.2}
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.tile{text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:18px 18px 19px;display:grid;gap:3px;align-content:start;position:relative;animation:in .55s var(--ease) backwards;animation-delay:calc(var(--i)*55ms + 80ms);transition:border-color .2s,transform .3s var(--ease),box-shadow .3s}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:15px 18px 16px;display:grid;gap:2px;align-content:start;position:relative;animation:in .55s var(--ease) backwards;animation-delay:calc(var(--i)*55ms + 80ms);transition:border-color .2s,transform .3s var(--ease),box-shadow .3s}
 .tile:hover{border-color:var(--brand);transform:translateY(-3px);box-shadow:var(--lift)}
 .tile:active{transform:scale(.985)}
-.tile__ic{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--brand-tint);color:var(--brand-ink);margin-bottom:11px;transition:background .2s,color .2s}
+.tile__ic{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--brand-tint);color:var(--brand-ink);margin-bottom:9px;transition:background .2s,color .2s}
 .tile:hover .tile__ic{background:var(--brand);color:#fff}
 .tile b{font-weight:600;font-size:17px;line-height:1.25;letter-spacing:-.01em}
 .tile span{color:var(--muted);font-size:14.5px;line-height:1.4}
+.tile--other{grid-column:1 / -1;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;padding:12px 18px;background:rgba(255,255,255,.55);border-style:dashed;border-color:var(--line-2)}
+.tile--other .tile__ic{grid-row:1 / span 2;margin-bottom:0}
+.tile--other .tile__go{top:50%;margin-top:-12px}
 .tile__go{position:absolute;top:20px;right:18px;color:var(--brand);opacity:0;transform:translateX(-6px);transition:opacity .2s,transform .3s var(--ease)}
 .tile:hover .tile__go{opacity:1;transform:none}
 
@@ -130,6 +133,19 @@ h1{font:600 clamp(26px,2.7vw,31px)/1.15 var(--font);letter-spacing:-.022em;text-
 .why{border-radius:16px;background:var(--brand-tint);padding:20px 22px 22px;font-size:15px;color:var(--muted)}
 .why h2{font:600 16px/1.3 var(--font);color:var(--ink);margin-bottom:6px}
 .why p + p{margin-top:10px;font-size:13.5px}
+
+/* autre motif : description libre */
+.free{display:grid;gap:8px;margin-top:20px;max-width:560px}
+.free label{font-size:15px;font-weight:600}
+.free textarea{font:400 17px/1.45 var(--font);color:var(--ink);width:100%;min-height:92px;resize:vertical;padding:13px 16px;border:1px solid var(--line-2);border-radius:14px;background:var(--card);transition:border-color .2s,box-shadow .2s}
+.free textarea::placeholder{color:#8a968f}
+.free textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.free__hint{display:flex;align-items:center;gap:8px;min-height:24px;font-size:14.5px;color:var(--muted)}
+.free__hint .ic{width:18px;height:18px;color:var(--brand);stroke-width:2.2}
+.free__hint b{color:var(--ink);font-weight:600}
+.free__hint.is-err{color:var(--alarm-ink);font-weight:500}
+.ask .cta{margin-top:14px}
+.ask .cta .linkbtn{margin-top:0}
 
 /* appelez le 15 */
 .samu{max-width:800px;margin-top:10px;border:1px solid var(--alarm);border-radius:20px;background:var(--alarm-soft);padding:32px 38px 28px}
@@ -206,6 +222,7 @@ footer a:hover{color:var(--brand-ink)}
   .tile{grid-template-columns:auto minmax(0,1fr);column-gap:14px;padding:14px 16px}
   .tile__ic{grid-row:1 / span 2;margin-bottom:0;align-self:center}
   .tile__go{display:none}
+  .tile--other{padding:14px 16px}
   .h{grid-template-columns:minmax(0,1fr);padding:14px 16px 16px}
   .yn .btn{flex:1 1 0;min-width:0}
   .ask h1{min-height:0}
@@ -282,6 +299,97 @@ const MOTIFS = [
     { t: 'Ces troubles sont-ils anciens, sans changement récent ?', yes: { tri: '5', say: 'anciens et stables' }, no: { say: 'récents' } }] } // tri 5 : troubles anciens et stables
 ];
 
+// « Autre motif » : le patient décrit ce qu'il a, Sérénia y cherche des mots connus et les
+// rattache à un motif de la grille FRENCH (label = formulation courante ; tri = tri médian).
+//   kw   : mots sans accent ; « a+b » = les deux mots présents ; « mot$ » = mot entier.
+//   samu : motif de tri médian 1 ou 2, ou cas où la prudence l'impose = « Appelez le 15 ».
+//   to   : renvoie vers l'un des six motifs ci-dessus et ses questions.
+//   q1   : critère de tri 2 propre au motif, qui remplace la première question générale.
+const GRID = [
+  { samu: 'une personne inconsciente ou qui ne respire plus', kw: ['ne respire plus', 'arret cardiaque', 'ne reagit plus', 'inconscient', 'coma$', 'ne se reveille'] },
+  { samu: 'des signes possibles d’AVC', kw: ['avc$', 'paralys', 'bouche de travers', 'visage deforme', 'arrive plus a parler', 'bras+bouge plus'] },
+  { samu: 'des vomissements de sang', kw: ['vomi+sang'] },
+  { samu: 'du sang dans les selles', kw: ['sang+selles', 'selles noires'] },
+  { samu: 'un membre froid ou pâle', kw: ['jambe+froide', 'pied+froid', 'bras+froid', 'main+froide+pale'] },
+  { samu: 'un accouchement qui commence', kw: ['accouche', 'contractions', 'perdu les eaux', 'perte des eaux'] },
+  { samu: 'des idées suicidaires', kw: ['suicid', 'envie de mourir', 'me tuer', 'en finir', 'fin a mes jours'],
+    note: 'Vous n’êtes pas seul. Vous pouvez aussi appeler le 3114, numéro national de prévention du suicide : gratuit, 24 h sur 24.' },
+  { samu: 'une intoxication possible', kw: ['intoxi', 'trop de medicaments', 'avale+medicaments', 'surdos', 'poison', 'eau de javel', 'avale+produit'] },
+  { samu: 'des convulsions', kw: ['convuls', 'epilep'] },                 // tri médian 3B dans la grille : 15 par prudence
+  { samu: 'une confusion', kw: ['confus', 'desorient', 'delire'] },       // idem
+  { samu: 'un étouffement', kw: ['etouff', 'avale de travers', 'arrive plus a respirer', 'etrangle'] },
+  { samu: 'un membre ou un doigt sectionné', kw: ['amput', 'sectionne', 'doigt coupe', 'arrache'] },
+  { samu: 'un accident violent', kw: ['accident de voiture', 'accident de la route', 'accident de moto', 'renverse par', 'chute de haut', 'tombe du toit', 'tombe d une echelle', 'coup de couteau', 'poignard'] },
+  { samu: 'une agression sexuelle', kw: ['viol$', 'violee$', 'agression sexuelle', 'agresse sexuellement'] },
+  { samu: 'un gonflement du visage ou de la gorge', kw: ['gonfl+visage', 'gonfl+gorge', 'gonfl+langue', 'gonfl+levres', 'anaphyla', 'choc allergique'] },
+  { to: 'poitrine', kw: ['poitrine', 'thorax', 'thoracique', 'infarctus', 'coeur+serre'] },
+  { to: 'ventre', kw: ['ventre', 'abdom', 'estomac', 'appendic'] },
+  { to: 'blessure', kw: ['coupure', 'coupe$', 'plaie', 'entorse', 'chute', 'tombe', 'fracture', 'casse', 'foulure', 'cheville', 'poignet', 'choc a la tete', 'cogne', 'blesse', 'luxation', 'deboite'] },
+  { to: 'fievre', kw: ['fievre', 'temperature', 'frisson', 'grippe'] },
+  { to: 'souffle', kw: ['respir', 'essouffl', 'asthme', 'souffle', 'crache+sang', 'bpco$'] },
+  { to: 'malaise', kw: ['malaise', 'vertige', 'tourne', 'evanoui', 'etourdi', 'equilibre'] },
+  { label: 'Palpitations', tri: '4', kw: ['palpit', 'coeur+bat', 'coeur+vite', 'coeur+emball', 'tachycard'] },
+  { label: 'Tension élevée', tri: '4', kw: ['hypertension', 'tension+elev', 'tension+haute'] },
+  { label: 'Jambe rouge, chaude ou gonflée', tri: '4', kw: ['phlebite', 'mollet', 'jambe+gonfl', 'jambe+rouge'] },
+  { label: 'Jambes gonflées', tri: '3B', kw: ['oedeme', 'jambes gonfl', 'chevilles gonfl', 'pieds gonfl'] },
+  { label: 'Jaunisse', tri: '3B', kw: ['jauni', 'ictere', 'peau jaune', 'yeux jaunes'] },
+  { label: 'Hernie', tri: '4', kw: ['hernie', 'boule+aine'] },
+  { label: 'Objet avalé', tri: '4', kw: ['avale+piece', 'avale+objet', 'arete', 'corps etranger'] },
+  { label: 'Constipation', tri: '5', kw: ['constip'] },
+  { label: 'Vomissements', tri: '5', kw: ['vomi', 'nausee', 'gastro', 'mal au coeur'] },
+  { label: 'Diarrhée', tri: '5', kw: ['diarrhe'] },
+  { label: 'Douleur anale', tri: '5', kw: ['anus', 'anal$', 'anale$', 'hemorroid'] },
+  { label: 'Douleur au flanc', tri: '3B', kw: ['colique nephretique', 'calcul', 'rein', 'flanc'] },
+  { label: 'Impossible d’uriner', tri: '3B', kw: ['arrive plus a uriner', 'arrive pas a uriner', 'retention', 'plus uriner', 'pas uriner'] },
+  { label: 'Douleur aux testicules', tri: '3B', kw: ['testicul', 'bourse'] },
+  { label: 'Sang dans les urines', tri: '3B', kw: ['sang+urin'] },
+  { label: 'Brûlures en urinant', tri: '5', kw: ['brul+urin', 'cystite', 'infection urinaire', 'mal+urin'] },
+  { label: 'Problème pendant la grossesse', tri: '3A', kw: ['enceinte', 'grossesse'] },
+  { label: 'Saignement gynécologique', tri: '3B', kw: ['regles', 'saignement vaginal', 'saigne+vagin'] },
+  { label: 'Problème au sein', tri: '5', kw: ['sein', 'mastite'] },
+  { label: 'Ivresse', tri: '4', kw: ['ivre$', 'alcool', 'trop bu'] },
+  { label: 'Mal de tête', tri: '3B', kw: ['mal de tete', 'mal a la tete', 'maux de tete', 'migraine', 'cephalee'],
+    q1: { t: 'Ce mal de tête est-il brutal, inhabituel, ou le plus fort de votre vie ?', flag: 'un mal de tête brutal ou inhabituel' } },
+  { label: 'Problème à l’œil', tri: '3B', kw: ['oeil', 'yeux', 'vue$', 'vision', 'vois flou', 'vois trouble', 'paupiere'],
+    q1: { t: 'Avez-vous perdu la vue brutalement, ou reçu un produit chimique dans l’œil ?', flag: 'une perte de vue brutale ou un produit chimique dans l’œil' } },
+  { label: 'Saignement de nez', tri: '3B', kw: ['saigne+nez', 'saignement de nez', 'nez+sang'],
+    q1: { t: 'Le saignement est-il abondant, impossible à arrêter ?', flag: 'un saignement de nez abondant qui ne s’arrête pas' } },
+  { label: 'Problème d’oreille', tri: '5', kw: ['oreille', 'otite', 'entend'],
+    q1: { t: 'Avez-vous perdu l’audition d’un coup ?', flag: 'une surdité brutale' } },
+  { label: 'Mal de gorge', tri: '5', kw: ['gorge', 'angine'] },
+  { label: 'Nez bouché ou sinusite', tri: '5', kw: ['sinus', 'rhume', 'nez bouche', 'rhinite'] },
+  { label: 'Mal de dents', tri: '5', kw: ['dent', 'gencive'] },
+  { label: 'Abcès ou infection de la peau', tri: '4', kw: ['abces', 'furoncle', 'panaris', 'pus$'] },
+  { label: 'Boutons, rougeurs ou allergie', tri: '5', kw: ['bouton', 'eruption', 'rougeur', 'plaque', 'urticaire', 'demange', 'gratte', 'allerg'],
+    q1: { t: 'Votre visage ou votre gorge gonflent-ils, ou avez-vous du mal à respirer ?', flag: 'un gonflement du visage ou de la gorge' } },
+  { label: 'Morsure ou piqûre', tri: '5', kw: ['morsure', 'mordu', 'piqure', 'pique$', 'guepe', 'abeille', 'frelon', 'tique', 'serpent'],
+    q1: { t: 'Est-ce une morsure de serpent, ou avez-vous du mal à respirer depuis la piqûre ?', flag: 'une morsure de serpent ou une gêne à respirer après une piqûre' } },
+  { label: 'Écharde ou objet sous la peau', tri: '5', kw: ['echarde', 'sous la peau', 'hamecon'] },
+  { label: 'Angoisse ou déprime', tri: '4', kw: ['angoiss', 'anxie', 'panique', 'stress', 'deprim', 'depress'] },
+  { label: 'Toux', tri: '5', kw: ['toux', 'tousse', 'bronchite'] },
+  { label: 'Douleur d’une articulation', tri: '4', kw: ['articulation', 'genou', 'arthrose', 'arthrite', 'coude', 'hanche'] },
+  { label: 'Mal de dos', tri: '5', kw: ['mal de dos', 'mal au dos', 'dos$', 'lombalgie', 'lumbago', 'cervicales', 'torticolis', 'cou bloque'],
+    q1: { t: 'Avez-vous une jambe ou un bras faible ou engourdi ?', flag: 'un membre faible ou engourdi' } },
+  { label: 'Douleur d’un bras ou d’une jambe', tri: '5', kw: ['sciatique', 'mal a la jambe', 'mal au bras', 'douleur+jambe', 'douleur+bras', 'crampe'] },
+  { label: 'Brûlure', tri: '3B', kw: ['brul'],
+    q1: { t: 'La brûlure est-elle étendue, ou touche-t-elle la main ou le visage ?', flag: 'une brûlure étendue, ou à la main ou au visage' } },
+  { label: 'Choc électrique', tri: '4', kw: ['electri', 'electrocut', 'pris le courant'],
+    q1: { t: 'Avez-vous perdu connaissance, ou été brûlé par le courant ?', flag: 'un choc électrique avec perte de connaissance ou brûlure' } },
+  { label: 'Taux de sucre anormal', tri: '3B', kw: ['diabet', 'glycemie', 'sucre', 'hypoglyc', 'hyperglyc'] },
+  { label: 'Grande fatigue', tri: '3B', kw: ['fatigu', 'epuise', 'faiblesse', 'plus de force'] },
+  { label: 'Coup de chaleur', tri: '3B', kw: ['coup de chaleur', 'insolation'] },
+  { label: 'Renouvellement d’ordonnance', tri: '5', kw: ['ordonnance', 'renouvel'] },
+  { label: 'Pansement ou suite de soins', tri: '5', kw: ['pansement', 'points de suture', 'platre'] }
+];
+// Questions générales, tirées des critères qui reviennent dans toute la grille :
+// douleur intense et mauvaise tolérance (tri 2), fièvre (fait passer un tri 4 ou 5 en 3B).
+const GEN = [
+  { t: 'La douleur ou la gêne est-elle très forte, impossible à supporter ?', flag: 'une douleur ou une gêne très forte' },
+  { t: 'Avez-vous aussi un malaise, du mal à respirer, ou un saignement abondant ?', flag: 'un malaise, une gêne à respirer ou un saignement abondant' },
+  { t: 'Avez-vous de la fièvre ?', yes: { raise: '3B', say: 'avec fièvre' }, no: { say: 'sans fièvre' } }
+];
+const ORDER = ['3A', '3B', '4', '5'];   // du plus au moins prioritaire
+
 // Pictogrammes des motifs (grille 24 × 24, trait de 1,8).
 const ICONS = {
   ventre: '<path d="M10 3v3c0 1.500-1.200 2-2.400 2.800C5.800 10 5 11.800 5 14a5.500 5.500 0 0 0 5.500 5.500c3 0 4-1.700 4.800-3 .700-1.200 1.700-2 3.200-2H20"/><path d="M13 3v4c0 2.500 1.500 4 4 4h3"/>',
@@ -290,6 +398,7 @@ const ICONS = {
   souffle: '<path d="M3 9h10.500a2.500 2.500 0 1 0-2.500-2.500"/><path d="M3 13h15a2.500 2.500 0 1 1-2.500 2.500"/><path d="M3 17h6.500a2 2 0 1 1-2 2"/>',
   poitrine: '<path d="M12 20.500s-7.500-4.600-7.500-10.300A4.200 4.200 0 0 1 12 7.600a4.200 4.200 0 0 1 7.500 2.600c0 5.700-7.500 10.300-7.500 10.300z"/><path d="M7.800 12.800h2.400l1.100-2.200 1.700 3.800 1.100-1.600h2.100"/>',
   malaise: '<path d="M12 12a1.500 1.500 0 0 1 3 0a3 3 0 0 1-6 0a4.500 4.500 0 0 1 9 0a6 6 0 0 1-12 0"/>',
+  autre: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.500 6.500l4 4"/>',
   go: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   ok: '<path d="M5 12.500l4.500 4.500L19 7.500"/>'
 };
@@ -317,7 +426,7 @@ const LIVE = [['til', 'w', 1], ['val', 'a', 1], ['col', 'w', -1], ['til', 'a', -
               ['til', 'w', -1], ['val', 'a', -1], ['col', 'w', 1], ['til', 'a', 1], ['val', 'w', 1], ['col', 'a', -1]];
 const LIVE_EVERY = 4;        // secondes entre deux mises à jour
 const CONSULT = 20;          // minutes de médecin par patient
-const SHARE = { '3B': 0.35, '4': 0.6, '5': 0.9 };   // part de la file qui passera avant, selon le tri probable
+const SHARE = { '3A': 0.3, '3B': 0.35, '4': 0.6, '5': 0.9 };   // part de la file qui passera avant, selon le tri probable
 const T0 = 10 * 60 + 26;     // heure fictive d'ouverture de l'application : 10 h 26
 
 /* ---------- outils ---------- */
@@ -360,7 +469,7 @@ const started = Date.now();
 const nowMin = () => T0 + Math.floor((Date.now() - started) / 60000);
 const hosp = HOSP.map(x => Object.assign({}, x));
 let state;
-const reset = () => { state = { screen: 'motif', motif: null, qi: 0, ans: [], flag: '', chosen: null, trip: null }; };
+const reset = () => { state = { screen: 'motif', motif: null, qi: 0, ans: [], flag: '', note: '', from: '', text: '', chosen: null, trip: null }; };
 reset();
 let rows = null;   // lignes d'hôpitaux affichées (écran « hôpitaux »)
 
@@ -370,9 +479,28 @@ function reading() {
   state.motif.q.forEach((q, i) => {
     const r = state.ans[i] ? q.yes : q.no;
     if (r && r.tri) tri = r.tri;
+    if (r && r.raise && ORDER.indexOf(r.raise) < ORDER.indexOf(tri)) tri = r.raise;
     if (r && r.say) says.push(r.say);
   });
-  return { tri, text: state.motif.label.toLowerCase() + (says.length ? ', ' + says.join(', ') : '') };
+  const what = state.motif.unknown ? 'autre motif (« ' + state.text.slice(0, 60) + (state.text.length > 60 ? '…' : '') + ' »)' : state.motif.label.toLowerCase();
+  return { tri, text: what + (says.length ? ', ' + says.join(', ') : '') };
+}
+
+/* ---------- texte libre ---------- */
+const plain = s => (' ' + s.toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' ');
+const hasWord = (txt, w) => w.slice(-1) === '$' ? txt.indexOf(' ' + w.slice(0, -1) + ' ') >= 0 : txt.indexOf(' ' + w) >= 0;
+const hits = (txt, e) => e.kw.reduce((n, k) => n + (k.split('+').every(w => hasWord(txt, w)) ? k.length : 0), 0);
+// Renvoie le motif de la grille qui correspond le mieux au texte, ou null. Un signe grave l'emporte toujours.
+function recognise(text) {
+  const txt = plain(text);
+  let best = null, score = 0;
+  for (const e of GRID) {
+    const n = hits(txt, e);
+    if (!n) continue;
+    if (e.samu) return e;
+    if (n > score) { best = e; score = n; }
+  }
+  return best;
 }
 
 /* ---------- calcul ---------- */
@@ -393,14 +521,16 @@ const nearest = () => hosp.reduce((a, b) => (b.t < a.t ? b : a));
 const app = $('#app');
 function show(first) {
   rows = null;
-  const scr = { motif: scrMotif, ask: scrAsk, samu: scrSamu, hosp: scrHosp, route: scrRoute }[state.screen]();
+  const scr = { motif: scrMotif, other: scrOther, ask: scrAsk, samu: scrSamu, hosp: scrHosp, route: scrRoute }[state.screen]();
   app.replaceChildren(scr);
   $('#bRestart').style.visibility = state.screen === 'motif' ? 'hidden' : '';
   if (state.screen === 'hosp') refresh();
   if (!first) {
     window.scrollTo(0, 0);
     const h1 = app.querySelector('h1');
-    if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
+    const field = app.querySelector('textarea');
+    if (field) field.focus({ preventScroll: true });
+    else if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
   }
 }
 const go = screen => { state.screen = screen; show(); };
@@ -425,11 +555,54 @@ function scrMotif() {
           tick('Au moindre signe grave : appelez le 15'))),
       h('div', { class: 'tiles' }, MOTIFS.map((m, i) =>
         h('button', { class: 'tile', type: 'button', style: '--i:' + i, 'data-motif': m.id, onclick: () => pickMotif(m) },
-          h('span', { class: 'tile__ic' }, icon(m.id)), h('b', null, m.label), h('span', null, m.eg), icon('go', 'tile__go'))))));
+          h('span', { class: 'tile__ic' }, icon(m.id)), h('b', null, m.label), h('span', null, m.eg), icon('go', 'tile__go'))),
+        h('button', { class: 'tile tile--other', type: 'button', style: '--i:' + MOTIFS.length, 'data-motif': 'autre', onclick: () => { state.text = ''; go('other'); } },
+          h('span', { class: 'tile__ic' }, icon('autre')), h('b', null, 'Autre chose ?'), h('span', null, 'Décrivez-le avec vos mots'), icon('go', 'tile__go')))));
 }
-function pickMotif(m) {
-  state.motif = m; state.qi = 0; state.ans = [];
+function pickMotif(m, from) {
+  state.motif = m; state.qi = 0; state.ans = []; state.note = ''; state.from = from || 'motif';
   if (m.samu) { state.flag = m.samu; go('samu'); } else go('ask');
+}
+
+/* ---------- 1 bis. autre motif : description libre ---------- */
+function scrOther() {
+  const field = h('textarea', { id: 'free', rows: '3', maxlength: '200', 'aria-describedby': 'freeHint', placeholder: 'Par exemple : j’ai mal au dos depuis ce matin' });
+  field.value = state.text;
+  const hint = h('p', { class: 'free__hint', id: 'freeHint', 'aria-live': 'polite' });
+  const say = err => {
+    const e = field.value.trim().length >= 3 ? recognise(field.value) : null;
+    hint.className = 'free__hint' + (err ? ' is-err' : '');
+    if (err) hint.replaceChildren(fr('Écrivez quelques mots pour continuer.'));
+    else if (e && !e.samu) hint.replaceChildren(icon('ok'), h('span', null, 'Sérénia reconnaît : ', h('b', null, (e.to ? MOTIFS.find(m => m.id === e.to) : e).label.toLowerCase())));
+    else if (!e && field.value.trim().length >= 6) hint.replaceChildren(fr('Motif pas encore reconnu : vous pouvez continuer, Sérénia posera trois questions générales.'));
+    else hint.replaceChildren(fr('Une phrase suffit.'));
+  };
+  const submit = () => {
+    const text = field.value.trim().replace(/\s+/g, ' ');
+    if (text.length < 3) { say(true); field.focus(); return; }
+    state.text = text;
+    const e = recognise(text);
+    if (e && e.samu) { state.motif = { label: 'Autre motif', samu: e.samu }; state.flag = e.samu; state.note = e.note || ''; state.from = 'other'; return go('samu'); }
+    if (e && e.to) return pickMotif(MOTIFS.find(m => m.id === e.to), 'other');
+    pickMotif(e ? { id: 'autre', label: e.label, tri: e.tri, q: [e.q1 || GEN[0], GEN[1], GEN[2]] }
+                : { id: 'autre', label: 'Autre motif', tri: '5', unknown: true, q: GEN }, 'other');
+  };
+  field.addEventListener('input', () => say(false));
+  field.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); submit(); } });
+  say(false);
+  return h('section', { class: 'scr' },
+    path(0),
+    h('div', { class: 'ask' },
+      h('div', null,
+        h('h1', { style: 'min-height:0;margin-top:0' }, 'Décrivez ce qui vous arrive'),
+        h('div', { class: 'free' }, h('label', { for: 'free' }, 'Avec vos mots, en une phrase'), field, hint),
+        h('div', { class: 'cta' },
+          h('button', { class: 'btn btn--ink', type: 'button', id: 'bFree', onclick: submit }, 'Continuer', icon('go')),
+          h('button', { class: 'linkbtn', type: 'button', onclick: () => go('motif') }, 'Revenir aux motifs'))),
+      h('aside', { class: 'why' },
+        h('h2', null, 'Comment Sérénia lit votre texte ?'),
+        h('p', null, 'Elle y cherche des mots connus (« dos », « brûlure », « oreille »…) et les rattache à un motif de la grille de tri FRENCH. Au moindre signe grave, elle vous dira d’appeler le 15.'),
+        h('p', null, 'Votre texte reste sur cet appareil : il n’est envoyé nulle part.'))));
 }
 
 /* ---------- 2. questions ---------- */
@@ -446,7 +619,7 @@ function scrAsk() {
         h('div', { class: 'yn' },
           h('button', { class: 'btn', type: 'button', 'data-ans': 'oui', onclick: () => answer(true) }, 'Oui'),
           h('button', { class: 'btn', type: 'button', 'data-ans': 'non', onclick: () => answer(false) }, 'Non')),
-        h('button', { class: 'linkbtn', type: 'button', onclick: back }, state.qi ? 'Question précédente' : 'Changer de motif')),
+        h('button', { class: 'linkbtn', type: 'button', onclick: back }, state.qi ? 'Question précédente' : state.from === 'other' ? 'Modifier ma description' : 'Changer de motif')),
       h('aside', { class: 'why' },
         h('h2', null, 'Pourquoi ces questions ?'),
         h('p', null, 'Elles servent à repérer un signe grave. Au moindre signe grave, Sérénia vous dira d’appeler le 15.'),
@@ -460,20 +633,20 @@ function answer(yes) {
   go('hosp');
 }
 function back() {
-  if (state.qi) { state.qi--; go('ask'); } else go('motif');
+  if (state.qi) { state.qi--; go('ask'); } else go(state.from === 'other' ? 'other' : 'motif');
 }
 
 /* ---------- appelez le 15 ---------- */
 function scrSamu() {
-  const fromMotif = !!state.motif.samu;
+  const fromMotif = !!state.motif.samu, fromText = state.from === 'other';
   return h('section', { class: 'scr' },
     h('div', { class: 'samu', role: 'alert' },
       h('p', { class: 'samu__k' }, 'Signe qui peut être grave'),
       h('h1', null, 'Appelez le 15'),
       h('p', { class: 'samu__p' }, 'Vous avez indiqué ' + state.flag + '. Ne prenez pas la route : le SAMU vous dira quoi faire et enverra des secours si nécessaire.'),
-      h('p', { class: 'samu__s' }, 'Le 112 fonctionne aussi. Si vous ne pouvez ni parler ni entendre : le 114, par SMS.'),
-      h('button', { class: 'linkbtn', type: 'button', onclick: () => go(fromMotif ? 'motif' : 'ask') },
-        fromMotif ? 'Je me suis trompé : changer de motif' : 'Je me suis trompé : modifier ma réponse')));
+      h('p', { class: 'samu__s' }, state.note || 'Le 112 fonctionne aussi. Si vous ne pouvez ni parler ni entendre : le 114, par SMS.'),
+      h('button', { class: 'linkbtn', type: 'button', onclick: () => go(!fromMotif ? 'ask' : fromText ? 'other' : 'motif') },
+        !fromMotif ? 'Je me suis trompé : modifier ma réponse' : fromText ? 'Je me suis trompé : modifier ma description' : 'Je me suis trompé : changer de motif')));
 }
 
 /* ---------- 3. hôpitaux ---------- */
@@ -517,7 +690,9 @@ function scrHosp() {
       h('h2', null, hosp.length + ' hôpitaux à moins de 25 min de chez vous'),
       h('p', null, h('span', { class: 'dot' }), 'Chiffres envoyés par chaque hôpital, en direct')),
     rows.list,
-    h('p', { class: 'note' }, h('b', null, 'Comment est-ce calculé ?'), ' Sérénia croise votre motif et vos réponses avec les trois chiffres que chaque hôpital envoie en direct : patients en attente, médecins présents, arrivées prévues par son IA. Les hôpitaux n’envoient que ces chiffres, jamais de données de patients. Vos réponses sont lues avec la grille de tri FRENCH (priorité probable : tri ' + read.tri + ') ; à votre arrivée, c’est l’infirmier qui évalue votre gravité.'));
+    h('p', { class: 'note' }, h('b', null, 'Comment est-ce calculé ?'), ' Sérénia croise votre motif et vos réponses avec les trois chiffres que chaque hôpital envoie en direct : patients en attente, médecins présents, arrivées prévues par son IA. Les hôpitaux n’envoient que ces chiffres, jamais de données de patients. ' + (state.motif.unknown
+      ? 'Votre motif n’a pas été reconnu dans la grille de tri FRENCH : par prudence, Sérénia retient le tri le moins prioritaire (tri ' + read.tri + ')'
+      : 'Vos réponses sont lues avec la grille de tri FRENCH (priorité probable : tri ' + read.tri + ')') + ' ; à votre arrivée, c’est l’infirmier qui évalue votre gravité.'));
 }
 // Met à jour l'écran « hôpitaux » sans le reconstruire (les chiffres bougent en direct).
 function refresh(changed) {
@@ -597,7 +772,7 @@ $('#bRestart').addEventListener('click', () => { reset(); show(); });
 show(true);
 
 // Pour les tests automatiques.
-window.__serenia = { state: () => state, hosp, estimate, ranked, reading, tick, MOTIFS, LIVE };
+window.__serenia = { state: () => state, hosp, estimate, ranked, reading, recognise, tick, MOTIFS, GRID, LIVE };
 </script>
 </body>
 </html>
