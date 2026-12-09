@@ -1,12 +1,12 @@
-# Bip'Urgences : démo interactive
+# Sérénia : démos interactives
 
 Démonstration d'un projet étudiant d'innovation en santé : aux urgences, chaque patient reçoit un bipeur qui affiche son rang, l'étape en cours et une fourchette d'attente, calculée par une IA installée dans l'hôpital. La même IA prévoit l'afflux des 24 prochaines heures.
 
-**Démo en ligne : https://kenziboughadou.github.io/bip-urgences/**
+**Le bipeur, à l'hôpital : https://kenziboughadou.github.io/bip-urgences/**
 
 **Sérénia, avant de partir aux urgences : https://kenziboughadou.github.io/bip-urgences/serenia/**
 
-Sérénia est la seconde démo : le patient choisit son motif, répond à trois questions, et voit quel hôpital proche peut le recevoir le plus tôt (ou « Appelez le 15 » au moindre signe grave). Elle se termine par un lien vers le simulateur du bipeur.
+La seconde démo se passe avant l'hôpital : le patient choisit son motif, répond à trois questions, et voit quel hôpital proche peut le recevoir le plus tôt (ou « Appelez le 15 » au moindre signe grave). Elle se termine par un lien vers le simulateur du bipeur.
 
 Les questions de Sérénia sont adaptées de la grille de tri FRENCH de la Société française de médecine d'urgence (version de juin 2018) : un critère de tri 1 ou 2 déclenche « Appelez le 15 », les autres réponses donnent un tri probable (3B, 4 ou 5). Cette adaptation n'a pas été validée par un soignant.
 
@@ -29,7 +29,7 @@ Le code lisible est dans `src/page.html` (le bipeur) et `src/serenia.html` (Sér
 python3 build.py
 ```
 
-Le script intègre les polices de `src/fonts/` dans les pages. Ne pas modifier les fichiers générés à la main.
+Le script intègre les polices de `src/fonts/` et le logo de `src/img/` dans les pages. Ne pas modifier les fichiers générés à la main.
 
 Si la démo change d'adresse, mettre à jour `PUBLIC_URL` dans `src/page.html` : c'est l'adresse encodée dans le QR code quand la page est ouverte hors ligne.
 

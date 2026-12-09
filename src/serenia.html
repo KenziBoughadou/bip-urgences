@@ -12,9 +12,10 @@
 <meta name="theme-color" content="#f6f3ea">
 <meta property="og:title" content="Sérénia · Démo interactive">
 <meta property="og:description" content="Avant de partir aux urgences : quel hôpital proche peut vous recevoir le plus tôt ? Démonstration, données fictives.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230c7f66'/%3E%3Cpath d='M9.500 19.500a6.500 6.500 0 0 1 13 0M6.500 23.500h19' fill='none' stroke='%23fff' stroke-width='2.600' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="__ICON__">
 <style>
 /*__FONTS__*/
+/*__LOGO__*/
 </style>
 <style>
 /* Sérénia a sa propre identité, toujours claire : sable chaud, vert émeraude, police Outfit. */
@@ -47,7 +48,7 @@ h1:focus{outline:none}
 .top{position:sticky;top:0;z-index:30;background:rgba(246,243,234,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top__in{display:flex;align-items:center;gap:6px 22px;min-height:56px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;letter-spacing:-.01em;margin-right:auto;min-height:44px}
-.brand svg{width:28px;height:28px}
+.logo{display:block;flex:none;width:40px;height:40px}
 .chips{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px}
 .chips li{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .chips b{font-weight:600;color:var(--ink)}
@@ -242,7 +243,7 @@ footer a:hover{color:var(--brand-ink)}
 <header class="top">
   <div class="wrap top__in">
     <span class="brand">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0c7f66"/><path d="M9.500 19.500a6.500 6.500 0 0 1 13 0M6.500 23.500h19" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/></svg>
+      <span class="logo" aria-hidden="true"></span>
       Sérénia
     </span>
     <ul class="chips" aria-label="État de la démonstration">
@@ -258,7 +259,7 @@ footer a:hover{color:var(--brand-ink)}
 
 <footer>
   <div class="wrap">
-    <p>Prototype de démonstration&nbsp;: hôpitaux, chiffres et durées sont fictifs. Les questions sont adaptées de la grille de tri FRENCH (Société française de médecine d’urgence) et n’ont pas été validées par un soignant. Sérénia ne remplace pas un avis médical&nbsp;; en cas de doute, appelez le 15. Cette page ne collecte aucune donnée et n’envoie aucune requête vers l’extérieur. <a href="../index.html">Voir aussi le bipeur, à l’hôpital</a>.</p>
+    <p>Sérénia&nbsp;: gérez l’urgence, apaisez l’attente. Prototype de démonstration&nbsp;: hôpitaux, chiffres et durées sont fictifs. Les questions sont adaptées de la grille de tri FRENCH (Société française de médecine d’urgence) et n’ont pas été validées par un soignant. Sérénia ne remplace pas un avis médical&nbsp;; en cas de doute, appelez le 15. Cette page ne collecte aucune donnée et n’envoie aucune requête vers l’extérieur. <a href="../index.html">Voir aussi le bipeur, à l’hôpital</a>.</p>
   </div>
 </footer>
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Assemble les pages : sources de src/ + polices de src/fonts/ intégrées en base64.
+"""Assemble les pages : sources de src/ + polices de src/fonts/ et logo de src/img/ intégrés en base64.
 
 Usage : python3 build.py
-  src/page.html     ->  index.html           (Bip'Urgences, le bipeur à l'hôpital)
+  src/page.html     ->  index.html           (Sérénia, le bipeur à l'hôpital)
   src/serenia.html  ->  serenia/index.html   (Sérénia, avant de partir aux urgences)
 Chaque fichier produit est autonome (aucune requête externe).
 """
@@ -30,10 +30,20 @@ def font_face(family):
     )
 
 
+def data_uri(name, mime):
+    return f"data:{mime};base64," + base64.b64encode((ROOT / "src" / "img" / name).read_bytes()).decode()
+
+
+LOGO_CSS = f".logo{{background:url({data_uri('logo.webp', 'image/webp')}) center/contain no-repeat}}"
+ICON = data_uri("logo-icon.png", "image/png")
+
 for src, dst, families in PAGES:
     page = (ROOT / src).read_text(encoding="utf-8")
     assert "/*__FONTS__*/" in page, f"repère des polices introuvable dans {src}"
+    for mark in ("/*__LOGO__*/", "__ICON__"):
+        assert mark in page, f"repère {mark} introuvable dans {src}"
     out = page.replace("/*__FONTS__*/", "\n".join(font_face(f) for f in families))
+    out = out.replace("/*__LOGO__*/", LOGO_CSS).replace("__ICON__", ICON)
     target = ROOT / dst
     target.parent.mkdir(exist_ok=True)
     target.write_text(out, encoding="utf-8")
