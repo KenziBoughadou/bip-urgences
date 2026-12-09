@@ -121,12 +121,14 @@ h1{font:600 clamp(26px,2.7vw,31px)/1.15 var(--font);letter-spacing:-.022em;text-
 
 /* questions */
 .ask{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:24px 56px;align-items:start;margin-top:26px}
-.ask h1{margin-top:12px;font-size:clamp(27px,3vw,35px);min-height:2.3em;max-width:16em}
+.ask__q{min-height:176px}
+.ask h1{margin-top:12px;font-size:clamp(27px,3vw,35px);max-width:17em}
+.ask__d{margin-top:10px;max-width:50ch;color:var(--muted);font-size:18px;line-height:1.45;text-wrap:pretty}
 .prog{display:flex;align-items:center;gap:12px}
 .prog__bar{display:flex;gap:5px}
 .prog__bar i{width:34px;height:5px;border-radius:3px;background:var(--line-2)}
 .prog__bar i.is-on{background:var(--brand)}
-.yn{display:flex;gap:14px;margin-top:22px}
+.yn{display:flex;gap:14px;margin-top:18px}
 .yn .btn{min-width:168px;min-height:62px;font-size:19px;font-weight:600;border-radius:14px}
 .yn .btn:hover{transform:translateY(-2px);box-shadow:var(--lift)}
 .ask .linkbtn{margin-top:18px}
@@ -225,7 +227,7 @@ footer a:hover{color:var(--brand-ink)}
   .tile--other{padding:14px 16px}
   .h{grid-template-columns:minmax(0,1fr);padding:14px 16px 16px}
   .yn .btn{flex:1 1 0;min-width:0}
-  .ask h1{min-height:0}
+  .ask__q{min-height:0}
   .samu{padding:22px 20px}
   .sum .linkbtn{margin-left:0}
   .tl li{grid-template-columns:minmax(0,1fr)}
@@ -273,30 +275,47 @@ footer a:hover{color:var(--brand-ink)}
 // Motifs et questions, adaptés de la grille de tri FRENCH (Société française de médecine
 // d'urgence, version de juin 2018) : on ne garde que les critères qu'un patient peut décrire seul.
 //   tri  : tri médian du motif dans la grille (3B, 4 ou 5).
-//   flag : critère de tri 1 ou 2 dans la grille ; « oui » = Sérénia dit d'appeler le 15.
+//   t / d : la question (une seule idée, mots courants) et l'exemple affiché dessous.
+//   flag  : critère de tri 1 ou 2 dans la grille ; « oui » = Sérénia dit d'appeler le 15.
 //   yes / no : critère qui déplace le tri (colonne 3B ou 5 de la grille).
+// « Oui » veut toujours dire qu'un signe est présent, jamais l'inverse.
 const MOTIFS = [
   { id: 'ventre', label: 'Douleur au ventre', eg: 'Mal au ventre, nausées, vomissements', tri: '3B', q: [   // « Douleur abdominale »
-    { t: 'La douleur est-elle très forte, au point de ne plus tenir en place ?', flag: 'une douleur au ventre très forte' },            // tri 2 : douleur sévère et/ou mauvaise tolérance
-    { t: 'Avez-vous vomi du sang, ou perdu beaucoup de sang dans les selles ?', flag: 'du sang dans les vomissements ou dans les selles' }, // tri 2 : hématémèse ou rectorragie abondante
-    { t: 'La douleur est-elle en train de diminuer ?', yes: { tri: '5', say: 'qui diminue' }, no: { say: 'qui ne diminue pas' } }] },   // tri 5 : douleur régressive
+    { t: 'Avez-vous très mal, au point de ne plus le supporter ?', d: 'Par exemple : vous n’arrivez pas à rester en place, ou la douleur vous donne un malaise.',
+      flag: 'une douleur au ventre insupportable' },                                             // tri 2 : douleur sévère et/ou mauvaise tolérance
+    { t: 'Avez-vous perdu beaucoup de sang ?', d: 'En vomissant ou en allant aux toilettes. Pour quelques traces de sang seulement, répondez non.',
+      flag: 'une perte de sang importante' },                                                    // tri 2 : hématémèse ou rectorragie abondante
+    { t: 'Avez-vous toujours aussi mal qu’au début ?', d: 'Si la douleur diminue ou a disparu, répondez non.',
+      yes: { say: 'qui ne diminue pas' }, no: { tri: '5', say: 'qui diminue' } }] },             // tri 5 : douleur régressive
   { id: 'blessure', label: 'Blessure ou chute', eg: 'Coupure, entorse, coup à la tête', tri: '4', q: [     // « Plaie », « Traumatisme crânien », « Traumatisme distal de membre »
-    { t: 'Saignez-vous beaucoup, sans réussir à arrêter le saignement ?', flag: 'un saignement qui ne s’arrête pas' },                 // tri 2 : plaie délabrante, saignement actif
-    { t: 'Après un choc à la tête, avez-vous vomi plusieurs fois, convulsé, ou prenez-vous un anticoagulant ?', flag: 'un choc à la tête avec un signe de gravité' }, // tri 2 : convulsion, AOD/AVK, vomissements répétés
-    { t: 'Un bras ou une jambe est-il déformé, ou impossible à utiliser ?', yes: { tri: '3B', say: 'avec un membre déformé ou inutilisable' }, no: { say: 'sans membre déformé' } }] }, // tri 3B : impotence totale, déformation
+    { t: 'Avez-vous une plaie qui saigne beaucoup ?', d: 'Le sang continue de couler, même en appuyant sur la plaie.',
+      flag: 'une plaie qui saigne beaucoup' },                                                   // tri 2 : plaie délabrante, saignement actif
+    { t: 'Avez-vous vomi plusieurs fois après un choc à la tête ?', d: 'Répondez oui aussi si vous avez fait des convulsions, ou si vous prenez un médicament qui fluidifie le sang. Sans choc à la tête, répondez non.',
+      flag: 'un choc à la tête avec un signe de gravité' },                                      // tri 2 : vomissements répétés, convulsion, AOD/AVK
+    { t: 'Avez-vous un bras ou une jambe déformé ?', d: 'Répondez oui aussi si vous ne pouvez plus du tout le bouger, ou plus poser le pied par terre.',
+      yes: { tri: '3B', say: 'avec un membre déformé ou bloqué' }, no: { say: 'sans membre déformé' } }] }, // tri 3B : impotence totale, déformation
   { id: 'fievre', label: 'Fièvre', eg: 'Fièvre, frissons, grande fatigue', tri: '5', q: [                  // « Fièvre »
-    { t: 'Votre température atteint-elle 40 °C ou plus ?', flag: 'une fièvre à 40 °C ou plus' },                                       // tri 2 : T° ≥ 40 °C
-    { t: 'Avez-vous les idées confuses, un fort mal de tête, ou des taches violettes sur la peau ?', flag: 'une confusion, un fort mal de tête ou des taches violettes sur la peau' }, // tri 2 : confusion / céphalée / purpura
-    { t: 'Supportez-vous mal cette fièvre : grande faiblesse, impossible de boire ?', yes: { tri: '3B', say: 'mal supportée' }, no: { say: 'bien supportée' } }] }, // tri 3B : mauvaise tolérance
+    { t: 'Votre température est-elle de 40 °C ou plus ?', d: 'Mesurée au thermomètre. Si vous ne l’avez pas prise, répondez non.',
+      flag: 'une fièvre à 40 °C ou plus' },                                                      // tri 2 : T° ≥ 40 °C
+    { t: 'Avez-vous un autre signe inquiétant avec la fièvre ?', d: 'Les idées confuses, un mal de tête très fort, ou des taches violettes sur la peau.',
+      flag: 'une fièvre avec un autre signe inquiétant' },                                       // tri 2 : confusion / céphalée / purpura
+    { t: 'La fièvre vous épuise-t-elle au point de ne plus pouvoir vous lever ?', d: 'Répondez oui aussi si vous n’arrivez plus à boire.',
+      yes: { tri: '3B', say: 'mal supportée' }, no: { say: 'bien supportée' } }] },              // tri 3B : mauvaise tolérance
   { id: 'souffle', label: 'Difficulté à respirer', eg: 'Essoufflement, crise d’asthme', tri: '3B', q: [    // « Dyspnée », « Hémoptysie »
-    { t: 'Avez-vous du mal à parler ou à finir vos phrases ?', flag: 'une difficulté à parler ou à finir vos phrases' },               // tri 2 : dyspnée à la parole
-    { t: 'Êtes-vous obligé de rester assis pour respirer, sans pouvoir vous allonger ?', flag: 'une respiration impossible en position allongée' }, // tri 2 : orthopnée
-    { t: 'Avez-vous craché du sang à plusieurs reprises ?', flag: 'des crachats de sang répétés' }] },                                 // tri 2 : hémoptysie répétée ou abondante
+    { t: 'Avez-vous du mal à parler à cause de votre respiration ?', d: 'Par exemple : vous devez reprendre votre souffle au milieu d’une phrase.',
+      flag: 'une respiration qui vous empêche de parler' },                                      // tri 2 : dyspnée à la parole
+    { t: 'Devez-vous rester en position assise pour arriver à respirer ?', d: 'En position allongée, vous respirez encore plus mal.',
+      flag: 'une respiration impossible en position allongée' },                                 // tri 2 : orthopnée
+    { t: 'Avez-vous craché du sang plusieurs fois ?', d: 'En toussant, aujourd’hui.',
+      flag: 'des crachats de sang répétés' }] },                                                 // tri 2 : hémoptysie répétée ou abondante
   { id: 'poitrine', label: 'Douleur dans la poitrine', eg: 'Serrement, oppression, brûlure', samu: 'une douleur dans la poitrine' },   // « Douleur thoracique » : le tri dépend d'un électrocardiogramme
   { id: 'malaise', label: 'Malaise ou vertiges', eg: 'Étourdissement, perte d’équilibre', tri: '3B', q: [  // « Malaise », « Vertiges », « Déficit moteur… / AVC »
-    { t: 'Avez-vous le visage déformé, un bras ou une jambe faible, ou du mal à parler ?', flag: 'un visage déformé, un membre faible ou une difficulté à parler' }, // tri 1 ou 2 : déficit moteur, sensitif ou du langage / AVC
-    { t: 'Avez-vous un mal de tête brutal et inhabituel ?', flag: 'un mal de tête brutal et inhabituel' },                             // tri 2 : céphalée brutale
-    { t: 'Ces troubles sont-ils anciens, sans changement récent ?', yes: { tri: '5', say: 'anciens et stables' }, no: { say: 'récents' } }] } // tri 5 : troubles anciens et stables
+    { t: 'Avez-vous un signe d’AVC ?', d: 'Le visage déformé d’un côté, un bras ou une jambe sans force, ou du mal à parler.',
+      flag: 'un signe possible d’AVC' },                                                         // tri 1 ou 2 : déficit moteur, sensitif ou du langage / AVC
+    { t: 'Avez-vous un mal de tête très fort et arrivé d’un coup ?', d: 'Un mal de tête comme vous n’en avez jamais eu.',
+      flag: 'un mal de tête très fort, arrivé d’un coup' },                                      // tri 2 : céphalée brutale
+    { t: 'Est-ce la première fois que cela vous arrive ?', d: 'Si vous avez ces vertiges depuis longtemps, sans changement, répondez non.',
+      yes: { say: 'pour la première fois' }, no: { tri: '5', say: 'anciens et sans changement' } }] } // tri 5 : troubles anciens et stables
 ];
 
 // « Autre motif » : le patient décrit ce qu'il a, Sérénia y cherche des mots connus et les
@@ -349,32 +368,32 @@ const GRID = [
   { label: 'Problème au sein', tri: '5', kw: ['sein', 'mastite'] },
   { label: 'Ivresse', tri: '4', kw: ['ivre$', 'alcool', 'trop bu'] },
   { label: 'Mal de tête', tri: '3B', kw: ['mal de tete', 'mal a la tete', 'maux de tete', 'migraine', 'cephalee'],
-    q1: { t: 'Ce mal de tête est-il brutal, inhabituel, ou le plus fort de votre vie ?', flag: 'un mal de tête brutal ou inhabituel' } },
+    q1: { t: 'Ce mal de tête est-il très fort et arrivé d’un coup ?', d: 'Répondez oui aussi s’il est très différent de vos maux de tête habituels.', flag: 'un mal de tête brutal ou inhabituel' } },
   { label: 'Problème à l’œil', tri: '3B', kw: ['oeil', 'yeux', 'vue$', 'vision', 'vois flou', 'vois trouble', 'paupiere'],
-    q1: { t: 'Avez-vous perdu la vue brutalement, ou reçu un produit chimique dans l’œil ?', flag: 'une perte de vue brutale ou un produit chimique dans l’œil' } },
+    q1: { t: 'Avez-vous perdu la vue d’un coup ?', d: 'Répondez oui aussi si un produit chimique a touché votre œil.', flag: 'une perte de vue brutale ou un produit chimique dans l’œil' } },
   { label: 'Saignement de nez', tri: '3B', kw: ['saigne+nez', 'saignement de nez', 'nez+sang'],
-    q1: { t: 'Le saignement est-il abondant, impossible à arrêter ?', flag: 'un saignement de nez abondant qui ne s’arrête pas' } },
+    q1: { t: 'Le saignement est-il impossible à arrêter ?', d: 'Le sang coule beaucoup, même en pinçant le nez.', flag: 'un saignement de nez abondant qui ne s’arrête pas' } },
   { label: 'Problème d’oreille', tri: '5', kw: ['oreille', 'otite', 'entend'],
-    q1: { t: 'Avez-vous perdu l’audition d’un coup ?', flag: 'une surdité brutale' } },
+    q1: { t: 'Avez-vous perdu l’audition d’un coup ?', d: 'D’une oreille ou des deux.', flag: 'une surdité brutale' } },
   { label: 'Mal de gorge', tri: '5', kw: ['gorge', 'angine'] },
   { label: 'Nez bouché ou sinusite', tri: '5', kw: ['sinus', 'rhume', 'nez bouche', 'rhinite'] },
   { label: 'Mal de dents', tri: '5', kw: ['dent', 'gencive'] },
   { label: 'Abcès ou infection de la peau', tri: '4', kw: ['abces', 'furoncle', 'panaris', 'pus$'] },
   { label: 'Boutons, rougeurs ou allergie', tri: '5', kw: ['bouton', 'eruption', 'rougeur', 'plaque', 'urticaire', 'demange', 'gratte', 'allerg'],
-    q1: { t: 'Votre visage ou votre gorge gonflent-ils, ou avez-vous du mal à respirer ?', flag: 'un gonflement du visage ou de la gorge' } },
+    q1: { t: 'Votre visage ou votre gorge sont-ils en train de gonfler ?', d: 'Répondez oui aussi si vous avez du mal à respirer.', flag: 'un gonflement du visage ou de la gorge' } },
   { label: 'Morsure ou piqûre', tri: '5', kw: ['morsure', 'mordu', 'piqure', 'pique$', 'guepe', 'abeille', 'frelon', 'tique', 'serpent'],
-    q1: { t: 'Est-ce une morsure de serpent, ou avez-vous du mal à respirer depuis la piqûre ?', flag: 'une morsure de serpent ou une gêne à respirer après une piqûre' } },
+    q1: { t: 'Avez-vous du mal à respirer depuis la piqûre ou la morsure ?', d: 'Répondez oui aussi s’il s’agit d’une morsure de serpent.', flag: 'une morsure de serpent ou une gêne à respirer après une piqûre' } },
   { label: 'Écharde ou objet sous la peau', tri: '5', kw: ['echarde', 'sous la peau', 'hamecon'] },
   { label: 'Angoisse ou déprime', tri: '4', kw: ['angoiss', 'anxie', 'panique', 'stress', 'deprim', 'depress'] },
   { label: 'Toux', tri: '5', kw: ['toux', 'tousse', 'bronchite'] },
   { label: 'Douleur d’une articulation', tri: '4', kw: ['articulation', 'genou', 'arthrose', 'arthrite', 'coude', 'hanche'] },
   { label: 'Mal de dos', tri: '5', kw: ['mal de dos', 'mal au dos', 'dos$', 'lombalgie', 'lumbago', 'cervicales', 'torticolis', 'cou bloque'],
-    q1: { t: 'Avez-vous une jambe ou un bras faible ou engourdi ?', flag: 'un membre faible ou engourdi' } },
+    q1: { t: 'Avez-vous une jambe ou un bras sans force ?', d: 'Ou engourdi, comme endormi.', flag: 'un membre sans force ou engourdi' } },
   { label: 'Douleur d’un bras ou d’une jambe', tri: '5', kw: ['sciatique', 'mal a la jambe', 'mal au bras', 'douleur+jambe', 'douleur+bras', 'crampe'] },
   { label: 'Brûlure', tri: '3B', kw: ['brul'],
-    q1: { t: 'La brûlure est-elle étendue, ou touche-t-elle la main ou le visage ?', flag: 'une brûlure étendue, ou à la main ou au visage' } },
+    q1: { t: 'La brûlure est-elle étendue ?', d: 'Répondez oui aussi si elle touche la main ou le visage.', flag: 'une brûlure étendue, ou à la main ou au visage' } },
   { label: 'Choc électrique', tri: '4', kw: ['electri', 'electrocut', 'pris le courant'],
-    q1: { t: 'Avez-vous perdu connaissance, ou été brûlé par le courant ?', flag: 'un choc électrique avec perte de connaissance ou brûlure' } },
+    q1: { t: 'Avez-vous perdu connaissance après le choc électrique ?', d: 'Répondez oui aussi si le courant vous a laissé une brûlure.', flag: 'un choc électrique avec perte de connaissance ou brûlure' } },
   { label: 'Taux de sucre anormal', tri: '3B', kw: ['diabet', 'glycemie', 'sucre', 'hypoglyc', 'hyperglyc'] },
   { label: 'Grande fatigue', tri: '3B', kw: ['fatigu', 'epuise', 'faiblesse', 'plus de force'] },
   { label: 'Coup de chaleur', tri: '3B', kw: ['coup de chaleur', 'insolation'] },
@@ -384,9 +403,9 @@ const GRID = [
 // Questions générales, tirées des critères qui reviennent dans toute la grille :
 // douleur intense et mauvaise tolérance (tri 2), fièvre (fait passer un tri 4 ou 5 en 3B).
 const GEN = [
-  { t: 'La douleur ou la gêne est-elle très forte, impossible à supporter ?', flag: 'une douleur ou une gêne très forte' },
-  { t: 'Avez-vous aussi un malaise, du mal à respirer, ou un saignement abondant ?', flag: 'un malaise, une gêne à respirer ou un saignement abondant' },
-  { t: 'Avez-vous de la fièvre ?', yes: { raise: '3B', say: 'avec fièvre' }, no: { say: 'sans fièvre' } }
+  { t: 'Avez-vous très mal, au point de ne plus le supporter ?', d: 'Une douleur ou une gêne que rien ne calme.', flag: 'une douleur ou une gêne insupportable' },
+  { t: 'Avez-vous un autre signe inquiétant ?', d: 'Un malaise, du mal à respirer, ou un saignement important.', flag: 'un malaise, une gêne à respirer ou un saignement important' },
+  { t: 'Avez-vous de la fièvre ?', d: '38 °C ou plus, ou des frissons.', yes: { raise: '3B', say: 'avec fièvre' }, no: { say: 'sans fièvre' } }
 ];
 const ORDER = ['3A', '3B', '4', '5'];   // du plus au moins prioritaire
 
@@ -594,7 +613,7 @@ function scrOther() {
     path(0),
     h('div', { class: 'ask' },
       h('div', null,
-        h('h1', { style: 'min-height:0;margin-top:0' }, 'Décrivez ce qui vous arrive'),
+        h('h1', { style: 'margin-top:0' }, 'Décrivez ce qui vous arrive'),
         h('div', { class: 'free' }, h('label', { for: 'free' }, 'Avec vos mots, en une phrase'), field, hint),
         h('div', { class: 'cta' },
           h('button', { class: 'btn btn--ink', type: 'button', id: 'bFree', onclick: submit }, 'Continuer', icon('go')),
@@ -615,14 +634,14 @@ function scrAsk() {
         h('div', { class: 'prog' },
           h('span', { class: 'prog__bar', 'aria-hidden': 'true' }, m.q.map((_, i) => h('i', { class: i <= state.qi ? 'is-on' : null }))),
           h('span', { class: 'lbl2', id: 'qn' }, m.label + ' · question ' + (state.qi + 1) + ' sur ' + m.q.length)),
-        h('h1', null, q.t),
+        h('div', { class: 'ask__q' }, h('h1', null, q.t), q.d ? h('p', { class: 'ask__d', id: 'qd' }, q.d) : null),
         h('div', { class: 'yn' },
           h('button', { class: 'btn', type: 'button', 'data-ans': 'oui', onclick: () => answer(true) }, 'Oui'),
           h('button', { class: 'btn', type: 'button', 'data-ans': 'non', onclick: () => answer(false) }, 'Non')),
         h('button', { class: 'linkbtn', type: 'button', onclick: back }, state.qi ? 'Question précédente' : state.from === 'other' ? 'Modifier ma description' : 'Changer de motif')),
       h('aside', { class: 'why' },
         h('h2', null, 'Pourquoi ces questions ?'),
-        h('p', null, 'Elles servent à repérer un signe grave. Au moindre signe grave, Sérénia vous dira d’appeler le 15.'),
+        h('p', null, 'Elles servent à repérer un signe grave. Répondez oui dès qu’un des signes décrits vous concerne. Au moindre signe grave, Sérénia vous dira d’appeler le 15.'),
         h('p', null, 'Questions adaptées de la grille de tri FRENCH de la Société française de médecine d’urgence, celle des infirmiers d’accueil des urgences.'))));
 }
 function answer(yes) {
@@ -646,7 +665,7 @@ function scrSamu() {
       h('p', { class: 'samu__p' }, 'Vous avez indiqué ' + state.flag + '. Ne prenez pas la route : le SAMU vous dira quoi faire et enverra des secours si nécessaire.'),
       h('p', { class: 'samu__s' }, state.note || 'Le 112 fonctionne aussi. Si vous ne pouvez ni parler ni entendre : le 114, par SMS.'),
       h('button', { class: 'linkbtn', type: 'button', onclick: () => go(!fromMotif ? 'ask' : fromText ? 'other' : 'motif') },
-        !fromMotif ? 'Je me suis trompé : modifier ma réponse' : fromText ? 'Je me suis trompé : modifier ma description' : 'Je me suis trompé : changer de motif')));
+        !fromMotif ? 'C’est une erreur : modifier ma réponse' : fromText ? 'C’est une erreur : modifier ma description' : 'C’est une erreur : changer de motif')));
 }
 
 /* ---------- 3. hôpitaux ---------- */
@@ -772,7 +791,7 @@ $('#bRestart').addEventListener('click', () => { reset(); show(); });
 show(true);
 
 // Pour les tests automatiques.
-window.__serenia = { state: () => state, hosp, estimate, ranked, reading, recognise, tick, MOTIFS, GRID, LIVE };
+window.__serenia = { state: () => state, hosp, estimate, ranked, reading, recognise, tick, MOTIFS, GRID, GEN, LIVE };
 </script>
 </body>
 </html>
