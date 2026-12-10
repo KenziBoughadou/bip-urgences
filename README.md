@@ -6,11 +6,15 @@ Démonstration d'un projet étudiant d'innovation en santé : aux urgences, chaq
 
 **Sérénia, avant de partir aux urgences : https://kenziboughadou.github.io/bip-urgences/serenia/**
 
+**Le site vitrine : https://kenziboughadou.github.io/bip-urgences/site/**
+
 La seconde démo se passe avant l'hôpital : le patient choisit son motif, répond à trois questions, et voit quel hôpital proche peut le recevoir le plus tôt (ou « Appelez le 15 » au moindre signe grave). Elle se termine par un lien vers le simulateur du bipeur.
 
 Les questions de Sérénia sont adaptées de la grille de tri FRENCH de la Société française de médecine d'urgence (version de juin 2018) : un critère de tri 1 ou 2 déclenche « Appelez le 15 », les autres réponses donnent un tri probable (3B, 4 ou 5). Cette adaptation n'a pas été validée par un soignant.
 
 « Autre chose ? » permet de décrire son motif en une phrase. Sérénia y cherche des mots connus (liste `GRID` dans `src/serenia.html`, une soixantaine de motifs de la grille) : ce n'est pas une compréhension du langage, et le texte ne quitte pas le navigateur.
+
+Le site vitrine présente l'entreprise, la solution et l'accompagnement proposé, renvoie vers les deux démos (bouton ou QR code) et permet de demander un rendez-vous. Tant que `CONTACT_EMAIL` est vide dans `src/site.html`, la demande n'est envoyée nulle part et le visiteur en est averti ; une fois l'adresse renseignée, le bouton ouvre un e-mail déjà rédigé dans la messagerie du visiteur.
 
 Tout est fictif et simulé dans le navigateur : il n'y a ni serveur, ni collecte de données, ni requête vers l'extérieur.
 
@@ -23,7 +27,7 @@ Tout est fictif et simulé dans le navigateur : il n'y a ni serveur, ni collecte
 
 ## Modifier la démo
 
-Le code lisible est dans `src/page.html` (le bipeur) et `src/serenia.html` (Sérénia) : HTML, CSS et JavaScript sans dépendance. `index.html` et `serenia/index.html` sont générés :
+Le code lisible est dans `src/page.html` (le bipeur), `src/serenia.html` (Sérénia) et `src/site.html` (le site vitrine) : HTML, CSS et JavaScript sans dépendance. `index.html`, `serenia/index.html` et `site/index.html` sont générés :
 
 ```
 python3 build.py
@@ -35,4 +39,4 @@ Si la démo change d'adresse, mettre à jour `PUBLIC_URL` dans `src/page.html` e
 
 ## Polices
 
-Geist, Share Tech Mono et Outfit (Sérénia), sous licence SIL Open Font License 1.1.
+Geist, Share Tech Mono, Outfit (Sérénia, site vitrine) et Caveat (site vitrine), sous licence SIL Open Font License 1.1.
