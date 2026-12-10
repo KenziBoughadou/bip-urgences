@@ -5,7 +5,8 @@ générateur de QR code de src/qr.js recopié dans chaque page.
 Usage : python3 build.py
   src/page.html     ->  index.html           (Sérénia, le bipeur à l'hôpital)
   src/serenia.html  ->  serenia/index.html   (Sérénia, avant de partir aux urgences)
-  src/site.html     ->  site/index.html      (Sérénia, le site vitrine de l'entreprise)
+  src/site.html     ->  _vitrine/index.html  (Sérénia, le site vitrine de l'entreprise ; dossier non suivi par git :
+                                             la page est publiée depuis le dépôt Serenia-sante/serenia-sante.github.io)
 Chaque fichier produit est autonome (aucune requête externe).
 
 Repères facultatifs dans une source :
@@ -26,7 +27,7 @@ FONTS = {
 PAGES = [
     ("src/page.html", "index.html", ["Geist", "Share Tech Mono"]),
     ("src/serenia.html", "serenia/index.html", ["Outfit"]),
-    ("src/site.html", "site/index.html", ["Outfit", "Caveat", "Share Tech Mono"]),
+    ("src/site.html", "_vitrine/index.html", ["Outfit", "Caveat", "Share Tech Mono"]),
 ]
 
 

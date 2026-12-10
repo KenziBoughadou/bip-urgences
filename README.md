@@ -6,7 +6,7 @@ Démonstration d'un projet étudiant d'innovation en santé : aux urgences, chaq
 
 **Sérénia, avant de partir aux urgences : https://kenziboughadou.github.io/bip-urgences/serenia/**
 
-**Le site vitrine : https://kenziboughadou.github.io/bip-urgences/site/**
+**Le site vitrine : https://serenia-sante.github.io/**
 
 La seconde démo se passe avant l'hôpital : le patient choisit son motif, répond à trois questions, et voit quel hôpital proche peut le recevoir le plus tôt (ou « Appelez le 15 » au moindre signe grave). Elle se termine par un lien vers le simulateur du bipeur.
 
@@ -31,13 +31,15 @@ Dans les deux démos, tout est fictif et simulé dans le navigateur : il n'y a n
 
 ## Modifier la démo
 
-Le code lisible est dans `src/page.html` (le bipeur), `src/serenia.html` (Sérénia) et `src/site.html` (le site vitrine) : HTML, CSS et JavaScript sans dépendance. `index.html`, `serenia/index.html` et `site/index.html` sont générés :
+Le code lisible est dans `src/page.html` (le bipeur), `src/serenia.html` (Sérénia) et `src/site.html` (le site vitrine) : HTML, CSS et JavaScript sans dépendance. `index.html`, `serenia/index.html` et `_vitrine/index.html` sont générés :
 
 ```
 python3 build.py
 ```
 
 Le script intègre les polices de `src/fonts/` et les images de `src/img/` (logo, portraits de l'équipe) dans les pages. Ne pas modifier les fichiers générés à la main.
+
+Le site vitrine est publié depuis un autre dépôt, [Serenia-sante/serenia-sante.github.io](https://github.com/Serenia-sante/serenia-sante.github.io), pour avoir une adresse au nom de l'entreprise. Après `python3 build.py`, copier `_vitrine/index.html` à la racine de ce dépôt (fichier `index.html`), puis valider et pousser là-bas. Le dossier `_vitrine/` n'est pas suivi par git. `site/index.html`, lui, n'est plus généré : c'est une petite page écrite à la main qui renvoie l'ancienne adresse vers la nouvelle.
 
 Le site vitrine existe en français et en anglais (boutons FR / EN en haut de page, ou `?lang=en` à la fin de l'adresse). Le français est le texte de `src/site.html` ; les traductions sont dans `src/site.en.js`, rangées par texte français. Si un texte français change, sa ligne doit changer aussi dans `src/site.en.js`, sinon ce texte reste en français dans la version anglaise. Les deux démos, elles, n'existent qu'en français.
 
