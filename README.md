@@ -14,9 +14,13 @@ Les questions de Sérénia sont adaptées de la grille de tri FRENCH de la Soci�
 
 « Autre chose ? » permet de décrire son motif en une phrase. Sérénia y cherche des mots connus (liste `GRID` dans `src/serenia.html`, une soixantaine de motifs de la grille) : ce n'est pas une compréhension du langage, et le texte ne quitte pas le navigateur.
 
-Le site vitrine présente l'entreprise, la solution et l'accompagnement proposé, renvoie vers les deux démos (bouton ou QR code) et permet de demander un rendez-vous. Tant que `CONTACT_EMAIL` est vide dans `src/site.html`, la demande n'est envoyée nulle part et le visiteur en est averti ; une fois l'adresse renseignée, le bouton ouvre un e-mail déjà rédigé dans la messagerie du visiteur.
+Le site vitrine présente l'entreprise, la solution, l'accompagnement proposé et les valeurs de l'équipe, renvoie vers les deux démos (bouton ou QR code) et contient un formulaire de contact et de rendez-vous. Le formulaire a trois modes, réglés par deux constantes en haut du script de `src/site.html` :
 
-Tout est fictif et simulé dans le navigateur : il n'y a ni serveur, ni collecte de données, ni requête vers l'extérieur.
+- `FORM_KEY` renseignée : la demande part par e-mail via le service [Web3Forms](https://web3forms.com) (la clé d'accès s'obtient sur leur site en donnant l'adresse qui recevra les demandes ; elle est publique, ce n'est pas un secret). C'est le seul cas où le site envoie quelque chose vers l'extérieur, et le visiteur en est informé sous le bouton.
+- sinon `CONTACT_EMAIL` renseignée : le bouton ouvre un e-mail déjà rédigé dans la messagerie du visiteur.
+- sinon : rien n'est envoyé nulle part, et le visiteur en est averti.
+
+Dans les deux démos, tout est fictif et simulé dans le navigateur : il n'y a ni serveur, ni collecte de données, ni requête vers l'extérieur.
 
 ## Utiliser la démo
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src https://api.web3forms.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light">
@@ -18,7 +18,7 @@
 :root{
   --bg:#fff; --navy:#15255c; --text:#33405f; --muted:#5a6685;
   --blue:#1f6fd6; --blue-ink:#1958ad; --sky:#79bfff; --soft:#e6f1fd; --soft-2:#f4f8fe; --line:#dbe5f3;
-  --red:#ef3340; --ok:#1d8a55;
+  --red:#ef3340; --ok:#1d8a55; --radius:22px;
   --font:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif; --script:'Caveat','Segoe Script',cursive; --mono:'Share Tech Mono',ui-monospace,monospace;
   --ease:cubic-bezier(.16,1,.3,1); --lift:0 24px 50px -28px rgba(21,37,92,.38);
   color-scheme:light;
@@ -28,7 +28,7 @@ html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100
 body{font:400 17px/1.55 var(--font);color:var(--text);background:var(--bg);overflow-x:hidden}
 img,svg{display:block}
 a{color:inherit}
-button,input,textarea{font:inherit;color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--sky);outline-offset:3px;border-radius:8px}
 .wrap{width:min(1120px,100% - 40px);margin-inline:auto}
 .skip{position:absolute;left:12px;top:-60px;background:var(--navy);color:#fff;padding:10px 14px;border-radius:10px;z-index:30}
@@ -48,6 +48,7 @@ section{padding:92px 0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:0 24px;border-radius:14px;border:0;background:var(--blue);color:#fff;font-weight:600;font-size:16.5px;text-decoration:none;cursor:pointer;transition:background .2s,transform .2s var(--ease),box-shadow .2s;box-shadow:0 14px 26px -16px rgba(31,111,214,.9)}
 .btn:hover{background:var(--blue-ink)}
 .btn:active{transform:translateY(1px) scale(.99)}
+.btn[disabled]{opacity:.7;cursor:progress}
 .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .btn--ghost{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--line)}
 .btn--ghost:hover{background:var(--soft-2)}
@@ -65,7 +66,7 @@ section{padding:92px 0}
 .brand{display:flex;align-items:center;gap:11px;text-decoration:none;margin-right:auto}
 .logo{display:block;width:46px;height:46px;flex:none}
 .brand b{font-size:21px;font-weight:700;letter-spacing:.06em;color:var(--navy)}
-.nav{display:flex;gap:24px;list-style:none}
+.nav{display:flex;gap:20px;list-style:none}
 .nav a{font-size:15.5px;font-weight:500;color:var(--text);text-decoration:none;padding:8px 0}
 .nav a:hover{color:var(--blue-ink)}
 
@@ -161,6 +162,24 @@ section{padding:92px 0}
 .phase p{margin-top:8px;font-size:16px;color:var(--muted);text-wrap:pretty}
 .help__n{margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;color:var(--muted)}
 
+/* valeurs */
+.val .wrap{display:grid;grid-template-columns:1.08fr .92fr;gap:54px;align-items:start}
+.sss{margin-top:30px;list-style:none;border-top:1px solid var(--line)}
+.sss li{display:grid;grid-template-columns:54px 1fr;gap:0 18px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line)}
+.sss i{font:700 64px/.9 var(--script);color:var(--blue);text-align:center}
+.sss p{margin-top:5px;color:var(--muted);font-size:16.5px;text-wrap:pretty}
+.val__acc{margin-top:22px;display:flex;gap:14px;align-items:center;font-size:16.5px}
+.val__acc b{color:var(--navy);font-weight:600}
+.inst{border-radius:var(--radius);background:var(--soft-2);border-top:4px solid var(--sky);padding:30px 30px 28px}
+.inst h3{margin-top:10px;font-size:24px}
+.inst ol{margin-top:22px;list-style:none;display:grid;gap:18px;counter-reset:p}
+.inst li{counter-increment:p;display:grid;grid-template-columns:34px 1fr;gap:0 14px}
+.inst li::before{content:counter(p);grid-row:span 2;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--blue-ink);font-weight:600;font-size:15px;display:grid;place-items:center}
+.inst li b{color:var(--navy);font-weight:600;font-size:17.5px}
+.inst li p{margin-top:2px;font-size:16px;color:var(--muted);text-wrap:pretty}
+.inst__amb{margin-top:24px;padding-top:20px;border-top:1px solid var(--line);font-size:18px;line-height:1.4;font-weight:500;color:var(--navy);text-wrap:pretty}
+.inst__amb span{display:block;margin-bottom:7px}
+
 /* démonstrations */
 .demo{background:linear-gradient(180deg,#fff 0,var(--soft-2) 100%)}
 .demo__g{margin-top:38px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
@@ -195,6 +214,8 @@ legend,.lab{display:block;font-size:15px;font-weight:600;color:var(--navy);margi
 .inp:hover{border-color:#b9cbe6}
 .inp:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px var(--soft)}
 textarea.inp{min-height:92px;resize:vertical}
+select.inp{appearance:none;-webkit-appearance:none;padding-right:42px;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315255c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 13px center/18px no-repeat}
+.send-err{margin-top:20px;padding:13px 16px;border-radius:14px;background:#fdecee;color:#9c1c26;font-size:15.5px}
 .err{display:none;margin-top:6px;font-size:14px;color:#c0202c}
 .bad .err{display:block}
 .bad .inp{border-color:#c0202c}
@@ -244,7 +265,7 @@ footer p{grid-column:1/-1;max-width:92ch}
 @media (max-width:980px){
   section{padding:70px 0}
   .nav{display:none}
-  .hero .wrap,.safe .wrap,.rdv .wrap,.faq .wrap,.facts__g,.demo__g{grid-template-columns:1fr}
+  .hero .wrap,.safe .wrap,.val .wrap,.rdv .wrap,.faq .wrap,.facts__g,.demo__g{grid-template-columns:1fr}
   .hero{padding:40px 0 60px}
   .show{height:430px;max-width:480px;width:100%;margin-inline:auto}
   .rdv__side{position:static}
@@ -272,7 +293,7 @@ footer p{grid-column:1/-1;max-width:92ch}
   .pager{width:200px;margin:-166px 0 0 -100px}
   .float--a{left:0;top:26px}
   .float--b{right:0;bottom:30px}
-  .stat,.form,.dcard{padding:24px 22px}
+  .stat,.form,.dcard,.inst{padding:24px 22px}
   .dcard{grid-template-columns:1fr}
   .qr{display:none}
   .last__b{padding:38px 26px}
@@ -296,8 +317,9 @@ footer p{grid-column:1/-1;max-width:92ch}
     <a class="brand" href="#haut" aria-label="Sérénia, haut de la page"><span class="logo"></span><b>SÉRÉNIA</b></a>
     <ul class="nav" aria-label="Rubriques">
       <li><a href="#solution">La solution</a></li>
-      <li><a href="#parcours">Fonctionnement</a></li>
+      <li><a href="#parcours">Parcours</a></li>
       <li><a href="#accompagnement">Accompagnement</a></li>
+      <li><a href="#valeurs">Valeurs</a></li>
       <li><a href="#demos">Démos</a></li>
       <li><a href="#questions">Questions</a></li>
     </ul>
@@ -522,6 +544,32 @@ footer p{grid-column:1/-1;max-width:92ch}
   </div>
 </section>
 
+<!-- ======================= VALEURS ======================= -->
+<section class="val" id="valeurs">
+  <div class="wrap">
+    <div class="rv">
+      <p class="k">Nos valeurs</p>
+      <h2 style="margin-top:10px">Trois valeurs nous guident : les 3 S.</h2>
+      <ul class="sss">
+        <li><i aria-hidden="true">S</i><div><h3>Sincérité</h3><p>Une relation de confiance avec les établissements de santé, grâce à une communication transparente et honnête.</p></div></li>
+        <li><i aria-hidden="true">S</i><div><h3>Sécurité</h3><p>Des solutions fiables, des données confidentielles, des patients protégés.</p></div></li>
+        <li><i aria-hidden="true">S</i><div><h3>Solidarité</h3><p>Des solutions qui favorisent l’entraide, l’accompagnement et l’inclusion de tous les patients.</p></div></li>
+      </ul>
+      <p class="val__acc"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><path d="M5.5 9.5h13M12 9.5v5M12 14.5l-3 5.5M12 14.5l3 5.5"/></svg></span><span><b>Et l’accessibilité, partout :</b> des outils simples, intuitifs et adaptés aux besoins de chacun.</span></p>
+    </div>
+    <div class="inst rv" style="--i:1">
+      <p class="k">Dans votre établissement</p>
+      <h3>Trois principes qui vont ensemble.</h3>
+      <ol>
+        <li><b>Collaboration</b><p>Favoriser la coopération entre les professionnels de santé et les équipes hospitalières.</p></li>
+        <li><b>Performance collective</b><p>Améliorer l’organisation et la gestion des flux, pour une prise en charge plus efficace.</p></li>
+        <li><b>Amélioration continue</b><p>Accompagner l’établissement dans l’évolution de ses pratiques et de son organisation.</p></li>
+      </ol>
+      <p class="inst__amb"><span class="k">Notre ambition</span>Faire de la technologie un levier au service de la coopération, de la qualité et de la performance collective.</p>
+    </div>
+  </div>
+</section>
+
 <!-- ======================= DÉMONSTRATIONS ======================= -->
 <section class="demo" id="demos">
   <div class="wrap">
@@ -555,9 +603,9 @@ footer p{grid-column:1/-1;max-width:92ch}
 <section class="rdv" id="rdv">
   <div class="wrap">
     <div class="rdv__side rv">
-      <p class="k">Prendre rendez-vous</p>
+      <p class="k">Contact et rendez-vous</p>
       <h2 style="margin-top:10px">Parlons de votre service d’urgences.</h2>
-      <p class="lead">Trente minutes avec un membre de l’équipe, sans engagement.</p>
+      <p class="lead">Réservez trente minutes avec un membre de l’équipe, ou écrivez-nous : nous répondons par e-mail. Sans engagement.</p>
       <ul class="rdv__list">
         <li><span class="ico"><svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4v13H7zM14 3.5v4h4M10 12.5h5M10 16h5"/></svg></span><span><b>Un devis</b> adapté à votre établissement</span></li>
         <li><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 9v4l3.5-2zM8.5 20.5h7"/></svg></span><span><b>Une démonstration</b> commentée</span></li>
@@ -572,7 +620,15 @@ footer p{grid-column:1/-1;max-width:92ch}
           <div class="chips">
             <label class="chip"><input type="radio" name="sujet" value="Un devis" checked><span>Un devis</span></label>
             <label class="chip"><input type="radio" name="sujet" value="Une démonstration"><span>Une démonstration</span></label>
-            <label class="chip"><input type="radio" name="sujet" value="Des réponses à mes questions"><span>Des réponses à mes questions</span></label>
+            <label class="chip"><input type="radio" name="sujet" value="Une question"><span>Poser une question</span></label>
+            <label class="chip"><input type="radio" name="sujet" value="Une autre demande"><span>Autre chose</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Comment préférez-vous échanger ?</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="canal" value="rdv" checked><span>Un rendez-vous de 30 minutes</span></label>
+            <label class="chip"><input type="radio" name="canal" value="mail"><span>Une réponse par e-mail</span></label>
           </div>
         </fieldset>
         <fieldset id="fsDay">
@@ -585,8 +641,8 @@ footer p{grid-column:1/-1;max-width:92ch}
           <div class="chips" id="times"></div>
           <p class="err" id="eTime">Choisissez un horaire.</p>
         </fieldset>
-        <fieldset>
-          <legend>Comment ?</legend>
+        <fieldset id="fsMode">
+          <legend>En visio ou par téléphone ?</legend>
           <div class="chips">
             <label class="chip"><input type="radio" name="mode" value="En visio" checked><span>En visio</span></label>
             <label class="chip"><input type="radio" name="mode" value="Par téléphone"><span>Par téléphone</span></label>
@@ -594,14 +650,25 @@ footer p{grid-column:1/-1;max-width:92ch}
         </fieldset>
         <div class="fields">
           <div><label class="lab" for="iNom">Nom et prénom</label><input class="inp" id="iNom" name="nom" autocomplete="name" required><p class="err">Indiquez votre nom.</p></div>
-          <div><label class="lab" for="iEtab">Établissement</label><input class="inp" id="iEtab" name="etab" autocomplete="organization" required><p class="err">Indiquez votre établissement.</p></div>
+          <div><label class="lab" for="iFct">Votre fonction</label><select class="inp" id="iFct" name="fonction" required>
+            <option value="">Choisir…</option>
+            <option>Direction d’établissement</option>
+            <option>Médecin ou chef de service</option>
+            <option>Cadre de santé</option>
+            <option>Infirmier ou infirmière</option>
+            <option>Systèmes d’information</option>
+            <option>Autre</option>
+          </select><p class="err">Indiquez votre fonction.</p></div>
+          <div class="f--all"><label class="lab" for="iEtab">Établissement</label><input class="inp" id="iEtab" name="etab" autocomplete="organization" required><p class="err">Indiquez votre établissement.</p></div>
           <div><label class="lab" for="iMail">E-mail</label><input class="inp" id="iMail" name="mail" type="email" autocomplete="email" inputmode="email" required><p class="err">Indiquez une adresse e-mail valide.</p></div>
-          <div><label class="lab" for="iTel">Téléphone <i>(facultatif)</i></label><input class="inp" id="iTel" name="tel" type="tel" autocomplete="tel" inputmode="tel"></div>
-          <div class="f--all"><label class="lab" for="iMsg">Votre message <i>(facultatif)</i></label><textarea class="inp" id="iMsg" name="msg" rows="3"></textarea></div>
+          <div><label class="lab" for="iTel">Téléphone <i id="hTel">(facultatif)</i></label><input class="inp" id="iTel" name="tel" type="tel" autocomplete="tel" inputmode="tel"><p class="err">Indiquez un numéro de téléphone valide.</p></div>
+          <div class="f--all"><label class="lab" for="iMsg">Votre message <i id="hMsg">(facultatif)</i></label><textarea class="inp" id="iMsg" name="msg" rows="3"></textarea><p class="err">Écrivez votre message.</p></div>
         </div>
+        <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+        <p class="send-err" id="sendErr" role="alert" hidden>L’envoi n’a pas abouti. Vérifiez votre connexion, puis réessayez : vos réponses sont conservées.</p>
         <div class="form__end">
-          <button class="btn" type="submit">Demander ce rendez-vous</button>
-          <p id="formNote">Vos informations servent uniquement à vous recontacter.</p>
+          <button class="btn" type="submit" id="bSend">Demander ce rendez-vous</button>
+          <p id="formNote">Vos informations servent uniquement à vous répondre.</p>
         </div>
       </form>
 
@@ -658,7 +725,7 @@ footer p{grid-column:1/-1;max-width:92ch}
   <div class="wrap">
     <a class="brand" href="#haut" aria-label="Sérénia, haut de la page"><span class="logo"></span><b>SÉRÉNIA</b></a>
     <nav aria-label="Liens du pied de page">
-      <a href="#solution">La solution</a><a href="#accompagnement">Accompagnement</a><a href="#demos">Démos</a><a href="#rdv">Rendez-vous</a><a href="#questions">Questions</a>
+      <a href="#solution">La solution</a><a href="#accompagnement">Accompagnement</a><a href="#valeurs">Valeurs</a><a href="#demos">Démos</a><a href="#rdv">Contact</a><a href="#questions">Questions</a>
     </nav>
     <p>Sérénia · Lille, France. Les démonstrations utilisent des données fictives. Sérénia ne remplace pas un avis médical : en cas d’urgence, appelez le 15.</p>
   </div>
@@ -666,9 +733,14 @@ footer p{grid-column:1/-1;max-width:92ch}
 
 <script>
 'use strict';
-/* Adresse qui reçoit les demandes de rendez-vous.
-   Vide = site de démonstration : rien n'est envoyé, le visiteur en est averti. */
+/* Envoi des demandes de contact et de rendez-vous. Trois cas :
+   1. FORM_KEY renseignée : la demande part par e-mail, via le service Web3Forms
+      (clé d'accès obtenue sur web3forms.com ; elle est publique, ce n'est pas un secret).
+   2. sinon CONTACT_EMAIL renseignée : la messagerie du visiteur s'ouvre avec la demande déjà rédigée.
+   3. sinon : site de démonstration, rien n'est envoyé et le visiteur en est averti. */
+const FORM_KEY = '';
 const CONTACT_EMAIL = '';
+const CFG = { key: FORM_KEY, email: CONTACT_EMAIL, url: 'https://api.web3forms.com/submit' };
 
 const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
 document.documentElement.classList.add('js');
@@ -822,51 +894,103 @@ const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0
 const shortDay = d => d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
 const longDay = d => d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 const chip = (name, value, label) => '<label class="chip"><input type="radio" name="' + name + '" value="' + value + '"><span>' + label + '</span></label>';
-$('#days').innerHTML = nextDays(6).map(d => chip('jour', iso(d), shortDay(d))).join('');
+$('#days').innerHTML = nextDays(5).map(d => chip('jour', iso(d), shortDay(d))).join('');
 $('#times').innerHTML = SLOTS.map(t => chip('heure', t, t.replace(':', ' h '))).join('');
 
-const form = $('#fRdv');
+const form = $('#fRdv'), btn = $('#bSend');
+let last = null, lastKind = '', busy = false;
 function read() {
   const f = new FormData(form), o = {};
-  ['sujet', 'jour', 'heure', 'mode', 'nom', 'etab', 'mail', 'tel', 'msg'].forEach(k => { o[k] = String(f.get(k) || '').trim(); });
+  ['sujet', 'canal', 'jour', 'heure', 'mode', 'nom', 'fonction', 'etab', 'mail', 'tel', 'msg'].forEach(k => { o[k] = String(f.get(k) || '').trim(); });
+  o.rdv = o.canal === 'rdv';
+  o.phone = o.rdv && o.mode === 'Par téléphone';
   return o;
+}
+/* le formulaire s'adapte : pas de créneau à choisir pour une réponse par e-mail */
+function sync() {
+  const o = read();
+  ['#fsDay', '#fsTime', '#fsMode'].forEach(s => { $(s).hidden = !o.rdv; });
+  $('#hTel').hidden = o.phone;
+  $('#hMsg').hidden = !o.rdv;
+  if (!busy) btn.textContent = o.rdv ? 'Demander ce rendez-vous' : 'Envoyer mon message';
+  $('#formNote').textContent = CFG.key ? 'Vos informations nous sont transmises par e-mail, via le service Web3Forms, uniquement pour vous répondre.'
+    : CFG.email ? 'Votre messagerie s’ouvrira avec la demande déjà rédigée : il restera à l’envoyer.'
+    : 'Site de démonstration : rien n’est envoyé pour l’instant.';
 }
 function check(o) {
   const bad = [];
   const mark = (el, wrong) => { el.classList.toggle('bad', wrong); if (wrong) bad.push(el); };
-  mark($('#fsDay'), !o.jour);
-  mark($('#fsTime'), !o.heure);
+  const digits = o.tel.replace(/\D/g, '').length;
+  mark($('#fsDay'), o.rdv && !o.jour);
+  mark($('#fsTime'), o.rdv && !o.heure);
   mark($('#iNom').parentNode, !o.nom);
+  mark($('#iFct').parentNode, !o.fonction);
   mark($('#iEtab').parentNode, !o.etab);
   mark($('#iMail').parentNode, !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(o.mail));
+  mark($('#iTel').parentNode, o.phone ? digits < 9 : !!o.tel && digits < 9);
+  mark($('#iMsg').parentNode, !o.rdv && !o.msg);
   return bad;
 }
-form.addEventListener('input', () => { if (form.dataset.tried) check(read()); });
-let last = null;
-form.addEventListener('submit', ev => {
-  ev.preventDefault();
-  form.dataset.tried = '1';
-  const o = read(), bad = check(o);
-  if (bad.length) { const t = bad[0].querySelector('input'); if (t) t.focus(); bad[0].scrollIntoView({ block: 'center' }); return; }
-  last = o;
-  const day = new Date(o.jour + 'T12:00:00');
-  const rows = [['Objet', o.sujet], ['Date', longDay(day) + ' à ' + o.heure.replace(':', ' h ')], ['Format', o.mode + ', 30 minutes'], ['Contact', o.nom + ' · ' + o.etab], ['E-mail', o.mail]];
-  if (o.tel) rows.push(['Téléphone', o.tel]);
+function rows(o) {
+  const r = [['Demande', o.sujet]];
+  if (o.rdv) r.push(['Rendez-vous', longDay(new Date(o.jour + 'T12:00:00')) + ' à ' + o.heure.replace(':', ' h ')], ['Format', o.mode + ', 30 minutes']);
+  else r.push(['Réponse', 'Par e-mail']);
+  r.push(['Contact', o.nom + ' · ' + o.fonction], ['Établissement', o.etab], ['E-mail', o.mail]);
+  if (o.tel) r.push(['Téléphone', o.tel]);
+  return r;
+}
+async function send(o, list) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const data = { access_key: CFG.key, subject: 'Sérénia · ' + o.sujet + ' · ' + o.etab, from_name: 'Site Sérénia', name: o.nom, email: o.mail, botcheck: '' };
+    list.forEach(([k, v]) => { if (k !== 'E-mail') data[k] = v; });
+    if (o.msg) data.Message = o.msg;
+    const r = await fetch(CFG.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: ctl.signal, credentials: 'omit' });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j || j.success !== true) throw new Error('envoi refusé');
+  } finally { clearTimeout(timer); }
+}
+function finish(kind, o, list) {
+  last = o; lastKind = kind;
   const dl = $('#doneL'); dl.textContent = '';
-  rows.forEach(([k, v]) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; dl.append(dt, dd); });
-  if (CONTACT_EMAIL) {
-    $('#doneT').textContent = 'Dernière étape : envoyez l’e-mail.';
-    $('#doneN').textContent = 'Votre messagerie vient de s’ouvrir avec la demande déjà rédigée : il ne reste qu’à l’envoyer. Nous vous confirmons le créneau par retour.';
-    const body = rows.map(r => r[0] + ' : ' + r[1]).join('\n') + (o.msg ? '\n\nMessage :\n' + o.msg : '');
-    location.href = 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent('Rendez-vous Sérénia : ' + o.sujet.toLowerCase()) + '&body=' + encodeURIComponent(body);
-  } else {
-    $('#doneT').textContent = 'Votre demande est prête.';
-    $('#doneN').textContent = 'Ceci est un site de démonstration : la demande n’a pas été transmise et aucune de vos informations n’a quitté cette page.';
-  }
+  list.forEach(([k, v]) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; dl.append(dt, dd); });
+  $('#doneT').textContent = { sent: 'Votre demande est envoyée.', mail: 'Dernière étape : envoyez l’e-mail.', demo: 'Votre demande est prête.' }[kind];
+  $('#doneN').textContent = {
+    sent: o.rdv ? 'Merci. Nous vous écrivons pour confirmer ce créneau.' : 'Merci. Nous vous répondons par e-mail.',
+    mail: 'Votre messagerie vient de s’ouvrir avec la demande déjà rédigée : il ne reste qu’à l’envoyer.' + (o.rdv ? ' Nous vous confirmons le créneau par retour.' : ''),
+    demo: 'Ceci est un site de démonstration : la demande n’a pas été transmise et aucune de vos informations n’a quitté cette page.'
+  }[kind];
+  $('#bIcs').hidden = !o.rdv;
+  $('#bAgain').textContent = kind === 'sent' ? 'Envoyer une autre demande' : 'Modifier ma demande';
   form.hidden = true; $('#done').hidden = false; $('#done').focus({ preventScroll: true });
   $('#done').scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+function setBusy(v) { busy = v; btn.disabled = v; if (v) btn.textContent = 'Envoi en cours…'; else sync(); }
+['input', 'change'].forEach(ev => form.addEventListener(ev, () => { sync(); if (form.dataset.tried) check(read()); }));
+form.addEventListener('submit', async ev => {
+  ev.preventDefault();
+  if (busy) return;
+  form.dataset.tried = '1';
+  const o = read(), bad = check(o);
+  if (bad.length) { const t = bad[0].querySelector('input,select,textarea'); if (t) t.focus({ preventScroll: true }); bad[0].scrollIntoView({ block: 'center' }); return; }
+  const list = rows(o), err = $('#sendErr');
+  err.hidden = true;
+  if (CFG.key) {
+    if (form.elements.botcheck.checked) { finish('sent', o, list); return; }   /* un robot a coché la case cachée : rien ne part */
+    setBusy(true);
+    try { await send(o, list); finish('sent', o, list); }
+    catch (e) { err.hidden = false; err.scrollIntoView({ block: 'center' }); }
+    finally { setBusy(false); }
+  } else if (CFG.email) {
+    finish('mail', o, list);
+    const body = list.map(r => r[0] + ' : ' + r[1]).join('\n') + (o.msg ? '\n\nMessage :\n' + o.msg : '');
+    location.href = 'mailto:' + CFG.email + '?subject=' + encodeURIComponent('Sérénia : ' + o.sujet.toLowerCase()) + '&body=' + encodeURIComponent(body);
+  } else finish('demo', o, list);
 });
-$('#bAgain').addEventListener('click', () => { $('#done').hidden = true; form.hidden = false; $('#iNom').focus(); });
+$('#bAgain').addEventListener('click', () => {
+  if (lastKind === 'sent') $('#iMsg').value = '';
+  $('#done').hidden = true; form.hidden = false; $('#iNom').focus();
+});
 function ics(o) {
   const p = n => String(n).padStart(2, '0'), [h, m] = o.heure.split(':').map(Number), day = o.jour.replace(/-/g, '');
   const end = h * 60 + m + 30, now = new Date();
@@ -876,16 +1000,16 @@ function ics(o) {
     'SUMMARY:Rendez-vous Sérénia (' + o.sujet.toLowerCase() + ')', 'DESCRIPTION:' + o.mode + '\\, 30 minutes.', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
 }
 $('#bIcs').addEventListener('click', () => {
-  if (!last) return;
+  if (!last || !last.rdv) return;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([ics(last)], { type: 'text/calendar' }));
   a.download = 'rendez-vous-serenia.ics';
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 });
-if (!CONTACT_EMAIL) $('#formNote').textContent = 'Site de démonstration : rien n’est envoyé pour l’instant.';
+sync();
 
-window.__site = { qr: qrMatrix, nextDays, ics, check, read, showState, CONTACT_EMAIL };
+window.__site = { qr: qrMatrix, nextDays, ics, check, read, rows, sync, showState, cfg: CFG };
 </script>
 </body>
 </html>
