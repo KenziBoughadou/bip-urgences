@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble les pages : sources de src/ + polices de src/fonts/ et logo de src/img/ intégrés en base64,
+"""Assemble les pages : sources de src/ + polices de src/fonts/ et images de src/img/ intégrées en base64,
 générateur de QR code de src/qr.js recopié dans chaque page.
 
 Usage : python3 build.py
@@ -7,8 +7,13 @@ Usage : python3 build.py
   src/serenia.html  ->  serenia/index.html   (Sérénia, avant de partir aux urgences)
   src/site.html     ->  site/index.html      (Sérénia, le site vitrine de l'entreprise)
 Chaque fichier produit est autonome (aucune requête externe).
+
+Repères facultatifs dans une source :
+  __IMG:equipe/nom.webp__  ->  image de src/img/ intégrée en base64
+  /*__EN__*/               ->  contenu de src/<page>.en.js (traductions anglaises)
 """
 import base64
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -34,8 +39,12 @@ def font_face(family):
     )
 
 
-def data_uri(name, mime):
-    return f"data:{mime};base64," + base64.b64encode((ROOT / "src" / "img" / name).read_bytes()).decode()
+MIME = {".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg"}
+
+
+def data_uri(name, mime=None):
+    path = ROOT / "src" / "img" / name
+    return f"data:{mime or MIME[path.suffix]};base64," + base64.b64encode(path.read_bytes()).decode()
 
 
 LOGO_CSS = f".logo{{background:url({data_uri('logo.webp', 'image/webp')}) center/contain no-repeat}}"
@@ -49,6 +58,9 @@ for src, dst, families in PAGES:
     out = page.replace("/*__FONTS__*/", "\n".join(font_face(f) for f in families))
     out = out.replace("/*__LOGO__*/", LOGO_CSS).replace("__ICON__", ICON)
     out = out.replace("/*__QR__*/", (ROOT / "src" / "qr.js").read_text(encoding="utf-8"))
+    out = re.sub(r"__IMG:([\w./-]+)__", lambda m: data_uri(m.group(1)), out)
+    if "/*__EN__*/" in out:
+        out = out.replace("/*__EN__*/", (ROOT / src).with_suffix(".en.js").read_text(encoding="utf-8"))
     target = ROOT / dst
     target.parent.mkdir(exist_ok=True)
     target.write_text(out, encoding="utf-8")

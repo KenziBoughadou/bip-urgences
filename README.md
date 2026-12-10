@@ -14,7 +14,7 @@ Les questions de Sérénia sont adaptées de la grille de tri FRENCH de la Soci�
 
 « Autre chose ? » permet de décrire son motif en une phrase. Sérénia y cherche des mots connus (liste `GRID` dans `src/serenia.html`, une soixantaine de motifs de la grille) : ce n'est pas une compréhension du langage, et le texte ne quitte pas le navigateur.
 
-Le site vitrine présente l'entreprise, la solution, l'accompagnement proposé et les valeurs de l'équipe, renvoie vers les deux démos (bouton ou QR code) et contient un formulaire de contact et de rendez-vous. Le formulaire a trois modes, réglés par deux constantes en haut du script de `src/site.html` :
+Le site vitrine présente l'entreprise, la solution, l'accompagnement proposé, l'histoire, l'équipe, ses valeurs et ses engagements RSE, renvoie vers les deux démos (bouton ou QR code) et contient un formulaire de contact et de rendez-vous. Le formulaire a trois modes, réglés par deux constantes en haut du script de `src/site.html` :
 
 - `FORM_KEY` renseignée : la demande part par e-mail via le service [Web3Forms](https://web3forms.com) (la clé d'accès s'obtient sur leur site en donnant l'adresse qui recevra les demandes ; elle est publique, ce n'est pas un secret). C'est le seul cas où le site envoie quelque chose vers l'extérieur, et le visiteur en est informé sous le bouton.
 - sinon `CONTACT_EMAIL` renseignée : le bouton ouvre un e-mail déjà rédigé dans la messagerie du visiteur.
@@ -37,7 +37,9 @@ Le code lisible est dans `src/page.html` (le bipeur), `src/serenia.html` (Séré
 python3 build.py
 ```
 
-Le script intègre les polices de `src/fonts/` et le logo de `src/img/` dans les pages. Ne pas modifier les fichiers générés à la main.
+Le script intègre les polices de `src/fonts/` et les images de `src/img/` (logo, portraits de l'équipe) dans les pages. Ne pas modifier les fichiers générés à la main.
+
+Le site vitrine existe en français et en anglais (boutons FR / EN en haut de page, ou `?lang=en` à la fin de l'adresse). Le français est le texte de `src/site.html` ; les traductions sont dans `src/site.en.js`, rangées par texte français. Si un texte français change, sa ligne doit changer aussi dans `src/site.en.js`, sinon ce texte reste en français dans la version anglaise. Les deux démos, elles, n'existent qu'en français.
 
 Si la démo change d'adresse, mettre à jour `PUBLIC_URL` dans `src/page.html` et dans `src/serenia.html` : c'est l'adresse encodée dans le QR code quand la page est ouverte hors ligne. Le générateur de QR code est dans `src/qr.js`.
 

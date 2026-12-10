@@ -60,13 +60,17 @@ section{padding:92px 0}
 
 /* barre du haut */
 .bar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
-.bar .wrap{display:flex;align-items:center;gap:26px;height:72px}
+.bar .wrap{display:flex;align-items:center;gap:22px;height:72px}
 .brand{display:flex;align-items:center;gap:11px;text-decoration:none;margin-right:auto}
 .logo{display:block;width:46px;height:46px;flex:none}
 .brand b{font-size:21px;font-weight:700;letter-spacing:.06em;color:var(--navy)}
 .nav{display:flex;gap:20px;list-style:none}
 .nav a{font-size:15.5px;font-weight:500;color:var(--text);text-decoration:none;padding:8px 0}
 .nav a:hover{color:var(--blue-ink)}
+.lang{display:flex;gap:2px;padding:3px;border-radius:11px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.lang button{min-width:36px;height:32px;border:0;border-radius:8px;background:none;font-size:13.5px;font-weight:600;letter-spacing:.04em;color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
+.lang button:hover{color:var(--navy)}
+.lang button[aria-pressed="true"]{background:var(--navy);color:#fff}
 
 /* accueil */
 .hero{position:relative;padding:64px 0 86px;overflow:hidden}
@@ -160,7 +164,24 @@ section{padding:92px 0}
 .phase p{margin-top:8px;font-size:16px;color:var(--muted);text-wrap:pretty}
 .help__n{margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;color:var(--muted)}
 
+/* histoire */
+.story .wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:54px;align-items:start}
+.story__t p{font-size:18.5px;line-height:1.6;max-width:60ch;text-wrap:pretty}
+.story__t p + p{margin-top:18px}
+.story__t .script{margin-top:30px;font-size:clamp(28px,3.3vw,36px);line-height:1.15}
+
+/* équipe */
+.team{padding-top:0}
+.team__g{margin-top:38px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px;list-style:none}
+.team__g img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:18px;background:var(--soft);filter:grayscale(1)}
+.team__g h3{margin-top:14px;font-size:19px}
+.team__g p{margin-top:5px;font-size:15.5px;line-height:1.45;color:var(--muted);text-wrap:pretty}
+
+/* engagements */
+.safe__note{margin-top:22px;font-size:16px;color:var(--muted);max-width:52ch;text-wrap:pretty}
+
 /* valeurs */
+.val{padding-top:0}
 .val .wrap{display:grid;grid-template-columns:1.08fr .92fr;gap:54px;align-items:start}
 .sss{margin-top:30px;list-style:none;border-top:1px solid var(--line)}
 .sss li{display:grid;grid-template-columns:54px 1fr;gap:0 18px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line)}
@@ -260,10 +281,13 @@ footer p{grid-column:1/-1;max-width:92ch}
 .js .rv{opacity:0;transform:translateY(16px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:calc(var(--i,0)*70ms)}
 .js .rv.in{opacity:1;transform:none}
 
+@media (max-width:1100px){
+  .nav{display:none}
+}
 @media (max-width:980px){
   section{padding:70px 0}
-  .nav{display:none}
-  .hero .wrap,.safe .wrap,.val .wrap,.rdv .wrap,.faq .wrap,.facts__g,.demo__g{grid-template-columns:1fr}
+  .team__g{grid-template-columns:1fr 1fr}
+  .hero .wrap,.safe .wrap,.story .wrap,.val .wrap,.rdv .wrap,.faq .wrap,.facts__g,.demo__g{grid-template-columns:1fr}
   .hero{padding:40px 0 60px}
   .show{height:430px;max-width:480px;width:100%;margin-inline:auto}
   .rdv__side{position:static}
@@ -281,8 +305,12 @@ footer p{grid-column:1/-1;max-width:92ch}
 @media (max-width:620px){
   body{font-size:16.5px}
   .wrap{width:min(1120px,100% - 32px)}
-  .bar .wrap{height:64px}
+  .bar .wrap{height:64px;gap:12px}
+  .bar .btn--s{padding:0 14px}
+  .team__g{gap:18px 14px}
+  .team__g h3{font-size:17.5px}
   .brand b{font-size:18px}
+  .bar .brand b{display:none}
   .logo{width:40px;height:40px}
   .feats,.sol__g,.fields,.help__g{grid-template-columns:1fr}
   .phase + .phase{border-left:0;border-top:1px solid var(--line)}
@@ -312,15 +340,18 @@ footer p{grid-column:1/-1;max-width:92ch}
 
 <header class="bar">
   <div class="wrap">
-    <a class="brand" href="#haut" aria-label="Sérénia, haut de la page"><span class="logo"></span><b>SÉRÉNIA</b></a>
+    <a class="brand" href="#haut" aria-label="Sérénia, haut de la page"><span class="logo"></span><b data-nt>SÉRÉNIA</b></a>
     <ul class="nav" aria-label="Rubriques">
       <li><a href="#solution">La solution</a></li>
-      <li><a href="#parcours">Parcours</a></li>
       <li><a href="#accompagnement">Accompagnement</a></li>
-      <li><a href="#valeurs">Valeurs</a></li>
       <li><a href="#demos">Démos</a></li>
+      <li><a href="#histoire">Qui sommes-nous</a></li>
       <li><a href="#questions">Questions</a></li>
     </ul>
+    <div class="lang" role="group" aria-label="Langue du site" data-nt>
+      <button type="button" data-lang="fr" aria-pressed="true" lang="fr" title="Français">FR</button>
+      <button type="button" data-lang="en" aria-pressed="false" lang="en" title="English">EN</button>
+    </div>
     <a class="btn btn--s" href="#rdv" id="navRdv">Prendre rendez-vous</a>
   </div>
 </header>
@@ -359,7 +390,7 @@ footer p{grid-column:1/-1;max-width:92ch}
         <circle cx="14" cy="13.5" r="3.6" fill="#3ddc84"/>
         <g fill="#07090a"><circle cx="70" cy="12" r="1.3"/><circle cx="75" cy="12" r="1.3"/><circle cx="80" cy="12" r="1.3"/><circle cx="85" cy="12" r="1.3"/><circle cx="70" cy="16" r="1.3"/><circle cx="75" cy="16" r="1.3"/><circle cx="80" cy="16" r="1.3"/><circle cx="85" cy="16" r="1.3"/></g>
         <rect x="9" y="24" width="82" height="96" rx="7" fill="#b9c8a4"/>
-        <text x="14" y="36" font-size="7.5">B-18</text><text x="86" y="36" font-size="7.5" text-anchor="end" id="pgTime">10:42</text>
+        <text x="14" y="36" font-size="7.5" data-nt>B-18</text><text x="86" y="36" font-size="7.5" text-anchor="end" id="pgTime">10:42</text>
         <path d="M14 41h72" stroke="#17220f" stroke-width=".7" stroke-dasharray="2.5 2" opacity=".6"/>
         <g class="st on">
           <text x="14" y="53" font-size="6.8" letter-spacing=".6">ESTIMATION</text>
@@ -378,7 +409,7 @@ footer p{grid-column:1/-1;max-width:92ch}
           <text x="18" y="60.5" font-size="12" style="fill:#b9c8a4">C’EST À</text><text x="18" y="74" font-size="12" style="fill:#b9c8a4">VOUS</text>
           <text font-size="7.6"><tspan x="14" y="94">Présentez-vous</tspan><tspan x="14" y="104">au box 5.</tspan></text>
         </g>
-        <text x="50" y="132.5" text-anchor="middle" font-size="6.5" letter-spacing="1.3" style="font-family:var(--font);font-weight:600;fill:#8d979f">SÉRÉNIA</text>
+        <text x="50" y="132.5" text-anchor="middle" font-size="6.5" letter-spacing="1.3" style="font-family:var(--font);font-weight:600;fill:#8d979f" data-nt>SÉRÉNIA</text>
         <rect x="9" y="140" width="82" height="17" rx="6" fill="#2f9e5b"/>
         <text x="50" y="151.8" text-anchor="middle" font-size="9" style="font-family:var(--font);font-weight:600;fill:#fff">J’arrive</text>
       </svg>
@@ -542,32 +573,6 @@ footer p{grid-column:1/-1;max-width:92ch}
   </div>
 </section>
 
-<!-- ======================= VALEURS ======================= -->
-<section class="val" id="valeurs">
-  <div class="wrap">
-    <div class="rv">
-      <p class="k">Nos valeurs</p>
-      <h2 style="margin-top:10px">Trois valeurs nous guident : les 3 S.</h2>
-      <ul class="sss">
-        <li><i aria-hidden="true">S</i><div><h3>Sincérité</h3><p>Une relation de confiance avec les établissements de santé, grâce à une communication transparente et honnête.</p></div></li>
-        <li><i aria-hidden="true">S</i><div><h3>Sécurité</h3><p>Des solutions fiables, des données confidentielles, des patients protégés.</p></div></li>
-        <li><i aria-hidden="true">S</i><div><h3>Solidarité</h3><p>Des solutions qui favorisent l’entraide, l’accompagnement et l’inclusion de tous les patients.</p></div></li>
-      </ul>
-      <p class="val__acc"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><path d="M5.5 9.5h13M12 9.5v5M12 14.5l-3 5.5M12 14.5l3 5.5"/></svg></span><span><b>Et l’accessibilité, partout :</b> des outils simples, intuitifs et adaptés aux besoins de chacun.</span></p>
-    </div>
-    <div class="inst rv" style="--i:1">
-      <p class="k">Dans votre établissement</p>
-      <h3>Trois principes qui vont ensemble.</h3>
-      <ol>
-        <li><b>Collaboration</b><p>Favoriser la coopération entre les professionnels de santé et les équipes hospitalières.</p></li>
-        <li><b>Performance collective</b><p>Améliorer l’organisation et la gestion des flux, pour une prise en charge plus efficace.</p></li>
-        <li><b>Amélioration continue</b><p>Accompagner l’établissement dans l’évolution de ses pratiques et de son organisation.</p></li>
-      </ol>
-      <p class="inst__amb"><span class="k">Notre ambition</span>Faire de la technologie un levier au service de la coopération, de la qualité et de la performance collective.</p>
-    </div>
-  </div>
-</section>
-
 <!-- ======================= DÉMONSTRATIONS ======================= -->
 <section class="demo" id="demos">
   <div class="wrap">
@@ -594,6 +599,85 @@ footer p{grid-column:1/-1;max-width:92ch}
         <div class="qr"><div data-qr="https://kenziboughadou.github.io/bip-urgences/serenia/" role="img" aria-label="QR code vers la démonstration de l’application"></div>Démo de l’application</div>
       </article>
     </div>
+  </div>
+</section>
+
+<!-- ======================= HISTOIRE ======================= -->
+<section class="story" id="histoire">
+  <div class="wrap">
+    <div class="rv">
+      <p class="k">Notre histoire</p>
+      <h2 style="margin-top:10px">Tout est parti d’une salle d’attente.</h2>
+    </div>
+    <div class="story__t rv" style="--i:1">
+      <p>Une nuit aux urgences, presque tout le monde en garde une en mémoire. Les heures sur une chaise. La porte qui s’ouvre, et ce n’est pas pour vous. Le café qu’on n’ose pas aller chercher, de peur de manquer son tour.</p>
+      <p>De l’autre côté de l’accueil, des soignants qui courent, et qui s’excusent de ne pas pouvoir répondre à la seule question qu’on leur pose : « C’est encore long ? »</p>
+      <p>Nous sommes dix à avoir voulu changer cela. Dix collaboratrices et collaborateurs, dix parcours différents, et une même conviction : on ne peut pas toujours raccourcir l’attente, mais on peut cesser de la subir sans rien savoir.</p>
+      <p>Alors nous avons imaginé un petit boîtier qui dit les choses simplement : où vous en êtes, pourquoi cela change, quand ce sera votre tour. Et, derrière lui, une IA qui ne quitte pas l’hôpital, pour que la confiance ne soit jamais le prix à payer.</p>
+      <p class="script">Personne ne devrait attendre sans savoir.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ÉQUIPE ======================= -->
+<section class="team" id="equipe">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="k">L’équipe</p>
+      <h2>Celles et ceux qui portent le projet.</h2>
+    </div>
+    <ul class="team__g">
+      <li class="rv"><img src="__IMG:equipe/cordelia.webp__" alt="" width="400" height="500" decoding="async"><h3 data-nt>Cordelia Cauberghs</h3><p>Étude de marché, besoins des cliniques, recherche de fournisseurs</p></li>
+      <li class="rv" style="--i:1"><img src="__IMG:equipe/alicia.webp__" alt="" width="400" height="500" decoding="async"><h3 data-nt>Alicia Leroy</h3><p>Business plan et budget ; audit, enquête, indicateurs de qualité et de sécurité des soins</p></li>
+      <li class="rv" style="--i:2"><img src="__IMG:equipe/kenzi.webp__" alt="" width="400" height="500" decoding="async"><h3 data-nt>Kenzi Boughadou</h3><p>Pilotage de l’IA locale et intégration au système de l’hôpital</p></li>
+      <li class="rv" style="--i:3"><img src="__IMG:equipe/kenza.webp__" alt="" width="400" height="500" decoding="async"><h3 data-nt>Kenza Derrouaz</h3><p>Confidentialité des données, protocole du pilote, accompagnement du changement</p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================= VALEURS ======================= -->
+<section class="val" id="valeurs">
+  <div class="wrap">
+    <div class="rv">
+      <p class="k">Nos valeurs</p>
+      <h2 style="margin-top:10px">Trois valeurs nous guident : les 3 S.</h2>
+      <ul class="sss">
+        <li><i aria-hidden="true" data-nt>S</i><div><h3>Sincérité</h3><p>Une relation de confiance avec les établissements de santé, grâce à une communication transparente et honnête.</p></div></li>
+        <li><i aria-hidden="true" data-nt>S</i><div><h3>Sécurité</h3><p>Des solutions fiables, des données confidentielles, des patients protégés.</p></div></li>
+        <li><i aria-hidden="true" data-nt>S</i><div><h3>Solidarité</h3><p>Des solutions qui favorisent l’entraide, l’accompagnement et l’inclusion de tous les patients.</p></div></li>
+      </ul>
+      <p class="val__acc"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><path d="M5.5 9.5h13M12 9.5v5M12 14.5l-3 5.5M12 14.5l3 5.5"/></svg></span><span><b>Et l’accessibilité, partout :</b> des outils simples, intuitifs et adaptés aux besoins de chacun.</span></p>
+    </div>
+    <div class="inst rv" style="--i:1">
+      <p class="k">Dans votre établissement</p>
+      <h3>Trois principes qui vont ensemble.</h3>
+      <ol>
+        <li><b>Collaboration</b><p>Favoriser la coopération entre les professionnels de santé et les équipes hospitalières.</p></li>
+        <li><b>Performance collective</b><p>Améliorer l’organisation et la gestion des flux, pour une prise en charge plus efficace.</p></li>
+        <li><b>Amélioration continue</b><p>Accompagner l’établissement dans l’évolution de ses pratiques et de son organisation.</p></li>
+      </ol>
+      <p class="inst__amb"><span class="k">Notre ambition</span>Faire de la technologie un levier au service de la coopération, de la qualité et de la performance collective.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ENGAGEMENTS (RSE) ======================= -->
+<section class="safe" id="engagements">
+  <div class="wrap">
+    <div class="rv">
+      <p class="k">Nos engagements RSE</p>
+      <h2 style="margin-top:10px">Responsables dès le premier jour.</h2>
+      <p class="lead">Dès sa création, Sérénia inscrit une démarche RSE (responsabilité sociétale des entreprises) dans sa stratégie : de meilleures conditions de travail pour les soignants, plus de bien-être pour les patients, et un impact limité sur l’environnement.</p>
+      <p class="safe__note">Des indicateurs de suivi seront mis en place pour évaluer ces engagements et améliorer nos pratiques en continu.</p>
+    </div>
+    <ul class="safe__list">
+      <li class="rv"><span class="ico"><svg viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0-5.2 5.2L4 17v3h3l5.3-5.3a4 4 0 0 0 5.2-5.2L15 12l-3-3z"/></svg></span>
+        <div><b>Des bipeurs durables et réparables</b><p>Nous voulons des boîtiers conçus pour durer, que l’on répare au lieu de les remplacer.</p></div></li>
+      <li class="rv" style="--i:1"><span class="ico"><svg viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg></span>
+        <div><b>Une IA sobre en énergie</b><p>Nous voulons mesurer et maîtriser la consommation énergétique de notre IA locale.</p></div></li>
+      <li class="rv" style="--i:2"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3.5 12.5 8 8l3 1.5L14 8l6.5 4.5M3.5 12.5l5.5 5 3-2 3 2 5.5-5M9 13l3 2.5"/></svg></span>
+        <div><b>Des fournisseurs responsables</b><p>Nous voulons travailler avec des partenaires choisis aussi pour leurs engagements.</p></div></li>
+    </ul>
   </div>
 </section>
 
@@ -631,12 +715,12 @@ footer p{grid-column:1/-1;max-width:92ch}
         </fieldset>
         <fieldset id="fsDay">
           <legend>Quel jour ?</legend>
-          <div class="chips" id="days"></div>
+          <div class="chips" id="days" data-nt></div>
           <p class="err" id="eDay">Choisissez un jour.</p>
         </fieldset>
         <fieldset id="fsTime">
           <legend>À quelle heure ?</legend>
-          <div class="chips" id="times"></div>
+          <div class="chips" id="times" data-nt></div>
           <p class="err" id="eTime">Choisissez un horaire.</p>
         </fieldset>
         <fieldset id="fsMode">
@@ -650,12 +734,12 @@ footer p{grid-column:1/-1;max-width:92ch}
           <div><label class="lab" for="iNom">Nom et prénom</label><input class="inp" id="iNom" name="nom" autocomplete="name" required><p class="err">Indiquez votre nom.</p></div>
           <div><label class="lab" for="iFct">Votre fonction</label><select class="inp" id="iFct" name="fonction" required>
             <option value="">Choisir…</option>
-            <option>Direction d’établissement</option>
-            <option>Médecin ou chef de service</option>
-            <option>Cadre de santé</option>
-            <option>Infirmier ou infirmière</option>
-            <option>Systèmes d’information</option>
-            <option>Autre</option>
+            <option value="Direction d’établissement">Direction d’établissement</option>
+            <option value="Médecin ou chef de service">Médecin ou chef de service</option>
+            <option value="Cadre de santé">Cadre de santé</option>
+            <option value="Infirmier ou infirmière">Infirmier ou infirmière</option>
+            <option value="Systèmes d’information">Systèmes d’information</option>
+            <option value="Autre">Autre</option>
           </select><p class="err">Indiquez votre fonction.</p></div>
           <div class="f--all"><label class="lab" for="iEtab">Établissement</label><input class="inp" id="iEtab" name="etab" autocomplete="organization" required><p class="err">Indiquez votre établissement.</p></div>
           <div><label class="lab" for="iMail">E-mail</label><input class="inp" id="iMail" name="mail" type="email" autocomplete="email" inputmode="email" required><p class="err">Indiquez une adresse e-mail valide.</p></div>
@@ -665,19 +749,19 @@ footer p{grid-column:1/-1;max-width:92ch}
         <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
         <p class="send-err" id="sendErr" role="alert" hidden>L’envoi n’a pas abouti. Vérifiez votre connexion, puis réessayez : vos réponses sont conservées.</p>
         <div class="form__end">
-          <button class="btn" type="submit" id="bSend">Demander ce rendez-vous</button>
-          <p id="formNote">Vos informations servent uniquement à vous répondre.</p>
+          <button class="btn" type="submit" id="bSend" data-nt>Demander ce rendez-vous</button>
+          <p id="formNote" data-nt></p>
         </div>
       </form>
 
       <div class="done" id="done" hidden tabindex="-1">
         <span class="ico"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-        <h3 id="doneT">Votre demande est prête.</h3>
-        <dl id="doneL"></dl>
-        <p class="done__note" id="doneN"></p>
+        <h3 id="doneT" data-nt></h3>
+        <dl id="doneL" data-nt></dl>
+        <p class="done__note" id="doneN" data-nt></p>
         <div class="done__act">
           <button class="btn" type="button" id="bIcs">Ajouter à mon agenda</button>
-          <button class="link" type="button" id="bAgain" style="background:none;border:0;cursor:pointer">Modifier ma demande</button>
+          <button class="link" type="button" id="bAgain" data-nt style="background:none;border:0;cursor:pointer">Modifier ma demande</button>
         </div>
       </div>
     </div>
@@ -721,9 +805,9 @@ footer p{grid-column:1/-1;max-width:92ch}
 
 <footer>
   <div class="wrap">
-    <a class="brand" href="#haut" aria-label="Sérénia, haut de la page"><span class="logo"></span><b>SÉRÉNIA</b></a>
+    <a class="brand" href="#haut" aria-label="Sérénia, haut de la page"><span class="logo"></span><b data-nt>SÉRÉNIA</b></a>
     <nav aria-label="Liens du pied de page">
-      <a href="#solution">La solution</a><a href="#accompagnement">Accompagnement</a><a href="#valeurs">Valeurs</a><a href="#demos">Démos</a><a href="#rdv">Contact</a><a href="#questions">Questions</a>
+      <a href="#solution">La solution</a><a href="#accompagnement">Accompagnement</a><a href="#demos">Démos</a><a href="#histoire">Qui sommes-nous</a><a href="#engagements">Engagements</a><a href="#rdv">Contact</a><a href="#questions">Questions</a>
     </nav>
     <p>Sérénia · Lille, France. Les démonstrations utilisent des données fictives. Sérénia ne remplace pas un avis médical : en cas d’urgence, appelez le 15.</p>
   </div>
@@ -751,6 +835,52 @@ $$('[data-qr]').forEach(box => {
   box.innerHTML = '<svg viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges"><path fill="#15255c" d="' + d + '"/></svg>';
 });
 
+/* ---------- langue : français par défaut, anglais sur demande ----------
+   Le texte français est celui de la page. Les traductions (src/site.en.js) sont rangées par texte français.
+   Un élément marqué data-nt n'est pas traduit (nom propre, ou texte écrit par le script). */
+/*__EN__*/
+let lang = 'fr';
+/* en français, pas de retour à la ligne juste avant « ? », « : », « ; », « ! » ni à l'intérieur des guillemets */
+const nb = s => s.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+const tr = s => (lang === 'en' && EN[s] !== undefined ? EN[s] : nb(s));
+const norm = s => s.replace(/\s+/g, ' ').trim();
+const INLINE = { B: 1, EM: 1, STRONG: 1, BR: 1, A: 1, SMALL: 1, CITE: 1, SPAN: 1, I: 1 };
+const units = [], labels = [];
+const isUnit = el => el instanceof HTMLElement && el.children.length > 0
+  && Array.from(el.childNodes).some(n => n.nodeType === 3 && n.nodeValue.trim())
+  && Array.from(el.querySelectorAll('*')).every(d => INLINE[d.tagName] && !d.id && !d.hasAttribute('data-nt'));
+(function collect(el) {
+  Array.from(el.childNodes).forEach(n => {
+    if (n.nodeType === 3) { if (/[A-Za-zÀ-ÿ]/.test(n.nodeValue)) units.push({ n, fr: nb(n.nodeValue), key: norm(n.nodeValue) }); }
+    else if (n.nodeType === 1 && !n.matches('[data-nt],script,style')) {
+      if (isUnit(n)) units.push({ n, html: true, fr: nb(n.innerHTML), key: norm(n.innerHTML) });
+      else collect(n);
+    }
+  });
+})(document.body);
+$$('[aria-label]').forEach(el => labels.push({ el, fr: el.getAttribute('aria-label') }));
+const PAGE = { title: document.title, desc: $('meta[name=description]').content };
+let missing = [];
+function setLang(l, keep) {
+  lang = l === 'en' ? 'en' : 'fr';
+  missing = [];
+  const en = k => { if (lang !== 'en') return null; if (EN[k] === undefined) { missing.push(k); return null; } return EN[k]; };
+  units.forEach(u => {
+    const v = en(u.key);
+    if (u.html) u.n.innerHTML = v === null ? u.fr : v;
+    else u.n.nodeValue = v === null ? u.fr : u.fr.match(/^\s*/)[0] + v + u.fr.match(/\s*$/)[0];
+  });
+  labels.forEach(a => { const v = en(a.fr); a.el.setAttribute('aria-label', v === null ? a.fr : v); });
+  document.documentElement.lang = lang;
+  document.title = tr(PAGE.title);
+  $('meta[name=description]').content = tr(PAGE.desc);
+  $$('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  labelSlots(); sync();
+  if (last && !$('#done').hidden) finish(lastKind, last, true);
+  if (!keep) try { localStorage.setItem('serenia-lang', lang); } catch (e) { /* stockage indisponible : la langue n'est pas retenue */ }
+}
+$$('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
 /* apparition au défilement */
 if ('IntersectionObserver' in window) {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
@@ -771,11 +901,17 @@ function nextDays(n, from) {
   return out;
 }
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-const shortDay = d => d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
-const longDay = d => d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-const chip = (name, value, label) => '<label class="chip"><input type="radio" name="' + name + '" value="' + value + '"><span>' + label + '</span></label>';
-$('#days').innerHTML = nextDays(5).map(d => chip('jour', iso(d), shortDay(d))).join('');
-$('#times').innerHTML = SLOTS.map(t => chip('heure', t, t.replace(':', ' h '))).join('');
+const shortDay = (d, en) => d.toLocaleDateString(en ? 'en-GB' : 'fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/[.,]/g, '');
+const longDay = (d, en) => d.toLocaleDateString(en ? 'en-GB' : 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/,/g, '');
+const hour = (t, en) => (en ? t : t.replace(':', ' h '));
+const chip = (name, value) => '<label class="chip"><input type="radio" name="' + name + '" value="' + value + '"><span></span></label>';
+const DAYS = nextDays(5);
+$('#days').innerHTML = DAYS.map(d => chip('jour', iso(d))).join('');
+$('#times').innerHTML = SLOTS.map(t => chip('heure', t)).join('');
+function labelSlots() {
+  $$('#days span').forEach((s, i) => { s.textContent = shortDay(DAYS[i], lang === 'en'); });
+  $$('#times span').forEach((s, i) => { s.textContent = hour(SLOTS[i], lang === 'en'); });
+}
 
 const form = $('#fRdv'), btn = $('#bSend');
 let last = null, lastKind = '', busy = false;
@@ -792,10 +928,10 @@ function sync() {
   ['#fsDay', '#fsTime', '#fsMode'].forEach(s => { $(s).hidden = !o.rdv; });
   $('#hTel').hidden = o.phone;
   $('#hMsg').hidden = !o.rdv;
-  if (!busy) btn.textContent = o.rdv ? 'Demander ce rendez-vous' : 'Envoyer mon message';
-  $('#formNote').textContent = CFG.key ? 'Vos informations nous sont transmises par e-mail, via le service Web3Forms, uniquement pour vous répondre.'
+  if (!busy) btn.textContent = tr(o.rdv ? 'Demander ce rendez-vous' : 'Envoyer mon message');
+  $('#formNote').textContent = tr(CFG.key ? 'Vos informations nous sont transmises par e-mail, via le service Web3Forms, uniquement pour vous répondre.'
     : CFG.email ? 'Votre messagerie s’ouvrira avec la demande déjà rédigée : il restera à l’envoyer.'
-    : 'Site de démonstration : rien n’est envoyé pour l’instant.';
+    : 'Site de démonstration : rien n’est envoyé pour l’instant.');
 }
 function check(o) {
   const bad = [];
@@ -811,41 +947,45 @@ function check(o) {
   mark($('#iMsg').parentNode, !o.rdv && !o.msg);
   return bad;
 }
-function rows(o) {
-  const r = [['Demande', o.sujet]];
-  if (o.rdv) r.push(['Rendez-vous', longDay(new Date(o.jour + 'T12:00:00')) + ' à ' + o.heure.replace(':', ' h ')], ['Format', o.mode + ', 30 minutes']);
-  else r.push(['Réponse', 'Par e-mail']);
-  r.push(['Contact', o.nom + ' · ' + o.fonction], ['Établissement', o.etab], ['E-mail', o.mail]);
-  if (o.tel) r.push(['Téléphone', o.tel]);
+/* le récapitulatif : dans la langue du visiteur à l'écran, toujours en français dans l'e-mail reçu par l'équipe */
+function rows(o, en) {
+  const T = s => (en && EN[s] !== undefined ? EN[s] : s);
+  const r = [[T('Demande'), T(o.sujet)]];
+  if (o.rdv) r.push([T('Rendez-vous'), longDay(new Date(o.jour + 'T12:00:00'), en) + (en ? ' at ' : ' à ') + hour(o.heure, en)], [T('Format'), T(o.mode) + ', 30 minutes']);
+  else r.push([T('Réponse'), T('Par e-mail')]);
+  r.push([T('Contact'), o.nom + ' · ' + T(o.fonction)], [T('Établissement'), o.etab], [T('E-mail'), o.mail]);
+  if (o.tel) r.push([T('Téléphone'), o.tel]);
   return r;
 }
-async function send(o, list) {
+async function send(o) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 15000);
   try {
     const data = { access_key: CFG.key, subject: 'Sérénia · ' + o.sujet + ' · ' + o.etab, from_name: 'Site Sérénia', name: o.nom, email: o.mail, botcheck: '' };
-    list.forEach(([k, v]) => { if (k !== 'E-mail') data[k] = v; });
+    rows(o, false).forEach(([k, v]) => { if (k !== 'E-mail') data[k] = v; });
     if (o.msg) data.Message = o.msg;
+    data.Langue = lang === 'en' ? 'anglais' : 'français';
     const r = await fetch(CFG.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: ctl.signal, credentials: 'omit' });
     const j = await r.json().catch(() => null);
     if (!r.ok || !j || j.success !== true) throw new Error('envoi refusé');
   } finally { clearTimeout(timer); }
 }
-function finish(kind, o, list) {
+function finish(kind, o, quiet) {
   last = o; lastKind = kind;
   const dl = $('#doneL'); dl.textContent = '';
-  list.forEach(([k, v]) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; dl.append(dt, dd); });
-  $('#doneT').textContent = { sent: 'Votre demande est envoyée.', mail: 'Dernière étape : envoyez l’e-mail.', demo: 'Votre demande est prête.' }[kind];
+  rows(o, lang === 'en').forEach(([k, v]) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; dl.append(dt, dd); });
+  $('#doneT').textContent = tr({ sent: 'Votre demande est envoyée.', mail: 'Dernière étape : envoyez l’e-mail.', demo: 'Votre demande est prête.' }[kind]);
   $('#doneN').textContent = {
-    sent: o.rdv ? 'Merci. Nous vous écrivons pour confirmer ce créneau.' : 'Merci. Nous vous répondons par e-mail.',
-    mail: 'Votre messagerie vient de s’ouvrir avec la demande déjà rédigée : il ne reste qu’à l’envoyer.' + (o.rdv ? ' Nous vous confirmons le créneau par retour.' : ''),
-    demo: 'Ceci est un site de démonstration : la demande n’a pas été transmise et aucune de vos informations n’a quitté cette page.'
+    sent: tr(o.rdv ? 'Merci. Nous vous écrivons pour confirmer ce créneau.' : 'Merci. Nous vous répondons par e-mail.'),
+    mail: tr('Votre messagerie vient de s’ouvrir avec la demande déjà rédigée : il ne reste qu’à l’envoyer.') + (o.rdv ? ' ' + tr('Nous vous confirmons le créneau par retour.') : ''),
+    demo: tr('Ceci est un site de démonstration : la demande n’a pas été transmise et aucune de vos informations n’a quitté cette page.')
   }[kind];
   $('#bIcs').hidden = !o.rdv;
-  $('#bAgain').textContent = kind === 'sent' ? 'Envoyer une autre demande' : 'Modifier ma demande';
+  $('#bAgain').textContent = tr(kind === 'sent' ? 'Envoyer une autre demande' : 'Modifier ma demande');
+  if (quiet) return;
   form.hidden = true; $('#done').hidden = false; $('#done').focus({ preventScroll: true });
   $('#done').scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
-function setBusy(v) { busy = v; btn.disabled = v; if (v) btn.textContent = 'Envoi en cours…'; else sync(); }
+function setBusy(v) { busy = v; btn.disabled = v; if (v) btn.textContent = tr('Envoi en cours…'); else sync(); }
 ['input', 'change'].forEach(ev => form.addEventListener(ev, () => { sync(); if (form.dataset.tried) check(read()); }));
 form.addEventListener('submit', async ev => {
   ev.preventDefault();
@@ -853,19 +993,19 @@ form.addEventListener('submit', async ev => {
   form.dataset.tried = '1';
   const o = read(), bad = check(o);
   if (bad.length) { const t = bad[0].querySelector('input,select,textarea'); if (t) t.focus({ preventScroll: true }); bad[0].scrollIntoView({ block: 'center' }); return; }
-  const list = rows(o), err = $('#sendErr');
+  const err = $('#sendErr');
   err.hidden = true;
   if (CFG.key) {
-    if (form.elements.botcheck.checked) { finish('sent', o, list); return; }   /* un robot a coché la case cachée : rien ne part */
+    if (form.elements.botcheck.checked) { finish('sent', o); return; }   /* un robot a coché la case cachée : rien ne part */
     setBusy(true);
-    try { await send(o, list); finish('sent', o, list); }
+    try { await send(o); finish('sent', o); }
     catch (e) { err.hidden = false; err.scrollIntoView({ block: 'center' }); }
     finally { setBusy(false); }
   } else if (CFG.email) {
-    finish('mail', o, list);
-    const body = list.map(r => r[0] + ' : ' + r[1]).join('\n') + (o.msg ? '\n\nMessage :\n' + o.msg : '');
+    finish('mail', o);
+    const body = rows(o, false).map(r => r[0] + ' : ' + r[1]).join('\n') + (o.msg ? '\n\nMessage :\n' + o.msg : '');
     location.href = 'mailto:' + CFG.email + '?subject=' + encodeURIComponent('Sérénia : ' + o.sujet.toLowerCase()) + '&body=' + encodeURIComponent(body);
-  } else finish('demo', o, list);
+  } else finish('demo', o);
 });
 $('#bAgain').addEventListener('click', () => {
   if (lastKind === 'sent') $('#iMsg').value = '';
@@ -877,7 +1017,7 @@ function ics(o) {
   const stamp = now.getUTCFullYear() + p(now.getUTCMonth() + 1) + p(now.getUTCDate()) + 'T' + p(now.getUTCHours()) + p(now.getUTCMinutes()) + '00Z';
   return ['BEGIN:VCALENDAR', 'VERSION:2', 'PRODID:-//Serenia//Rendez-vous//FR', 'BEGIN:VEVENT', 'UID:' + day + p(h) + p(m) + '-' + Math.random().toString(36).slice(2) + '@serenia',
     'DTSTAMP:' + stamp, 'DTSTART:' + day + 'T' + p(h) + p(m) + '00', 'DTEND:' + day + 'T' + p(Math.floor(end / 60)) + p(end % 60) + '00',
-    'SUMMARY:Rendez-vous Sérénia (' + o.sujet.toLowerCase() + ')', 'DESCRIPTION:' + o.mode + '\\, 30 minutes.', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    'SUMMARY:' + (lang === 'en' ? 'Sérénia meeting (' : 'Rendez-vous Sérénia (') + tr(o.sujet).toLowerCase() + ')', 'DESCRIPTION:' + tr(o.mode) + '\\, 30 minutes.', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
 }
 $('#bIcs').addEventListener('click', () => {
   if (!last || !last.rdv) return;
@@ -887,9 +1027,12 @@ $('#bIcs').addEventListener('click', () => {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 });
-sync();
+/* langue de départ : ?lang=en dans l'adresse, sinon le dernier choix du visiteur, sinon le français */
+let first = new URLSearchParams(location.search).get('lang');
+if (!first) try { first = localStorage.getItem('serenia-lang'); } catch (e) { /* stockage indisponible */ }
+setLang(first, true);
 
-window.__site = { qr: qrMatrix, nextDays, ics, check, read, rows, sync, showState, cfg: CFG };
+window.__site = { qr: qrMatrix, nextDays, ics, check, read, rows, sync, showState, cfg: CFG, setLang, keys: () => units.map(u => u.key).concat(labels.map(a => a.fr)), missing: () => missing.slice(), lang: () => lang };
 </script>
 </body>
 </html>
